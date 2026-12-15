@@ -1,7 +1,6 @@
 #![feature(allocator_api)]
 #![feature(slice_ptr_get)]
 #![feature(linked_list_retain)]
-#![feature(linked_list_cursors)]
 #![feature(portable_simd)]
 #![feature(str_as_str)]
 #![feature(box_vec_non_null)]

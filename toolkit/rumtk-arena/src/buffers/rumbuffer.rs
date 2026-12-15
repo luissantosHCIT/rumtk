@@ -29,7 +29,7 @@ use std::ops::{Deref, RangeTo, RangeToInclusive};
 use std::ops::{Index, Range, RangeFull};
 use std::sync::LazyLock;
 
-const EMPTY_BUFFER_DATA: [u8;0] = [0;0];
+const EMPTY_BUFFER_DATA: [u8; 0] = [0;0];
 static EMPTY_RUMBUFFER: LazyLock<RUMBuffer> = LazyLock::new(|| RUMBuffer::new());
 
 ///
@@ -84,10 +84,10 @@ impl RUMBuffer {
             return Self::new();
         }
 
-        let data_length = data.len();
+        let data_length: usize = data.len();
         let ptr = unsafe { alloc(Layout::from_size_align_unchecked(data_length, size_of::<u8>())) };
         let dst = as_slice_mut(ptr, data_length);
-        copy_from_slice(&data[..], dst);
+        copy_from_slice(data, dst);
         Self {
             data: ptr,
             size: data_length as u32,
