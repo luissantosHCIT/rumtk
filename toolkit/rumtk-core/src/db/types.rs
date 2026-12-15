@@ -18,6 +18,9 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 use crate::dependencies::sqlx;
+pub use sqlx::MySqlPool as RUMMySqlPool;
+pub use sqlx::PgPool as RUMPgPool;
+pub use sqlx::SqlitePool as RUMSqlitePool;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SQLQueryType<T> {
@@ -27,7 +30,8 @@ pub enum SQLQueryType<T> {
 
 #[derive(Debug, Clone)]
 pub enum SQLPool{
-    SQLite(sqlx::SqlitePool),
-    PostgreSQL(sqlx::PgPool),
-    MySQL(sqlx::MySqlPool),
+    SQLite(RUMSqlitePool),
+    PostgreSQL(RUMPgPool),
+    MySQL(RUMMySqlPool),
 }
+
