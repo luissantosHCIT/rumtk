@@ -19,18 +19,7 @@
  */
 use crate::base::RUMResult;
 use crate::strings::{rumtk_format, RUMString};
-pub use serde::{
-    de::Error as RUMDeJsonError,
-    de::Visitor as RUMDeJsonVisitor,
-    ser::Error as RUMSerJsonError,
-    ser::SerializeMap as RUMSerJsonSerializeMap,
-    ser::SerializeSeq as RUMSerJsonSerializeSequence,
-    ser::SerializeStruct as RUMSerJsonSerializeStruct,
-    Deserialize as RUMDeJson,
-    Deserializer as RUMJsonDeserializer,
-    Serialize as RUMSerJson,
-    Serializer as RUMJsonSerializer,
-};
+pub use rumtk_arena::serde::*;
 use serde_json::{from_str, to_string};
 
 #[inline(always)]
