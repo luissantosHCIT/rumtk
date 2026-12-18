@@ -35,3 +35,36 @@ pub enum SQLPool{
     MySQL(RUMMySqlPool),
 }
 
+impl ToOwned for SQLPool {
+    type Owned = RUMSqlitePool;
+
+    fn to_owned(&self) -> Self::Owned {
+        match self {
+            SQLPool::SQLite(pool) => pool,
+            _ => panic!("Unsupported database type"),
+        }
+    }
+}
+
+impl ToOwned for SQLPool {
+    type Owned = RUMPgPool;
+
+    fn to_owned(&self) -> Self::Owned {
+        match self {
+            SQLPool::PostgreSQL(pool) => pool,
+            _ => panic!("Unsupported database type"),
+        }
+    }
+}
+
+impl ToOwned for SQLPool {
+    type Owned = RUMMySqlPool;
+
+    fn to_owned(&self) -> Self::Owned {
+        match self {
+            SQLPool::MySQL(pool) => pool,
+            _ => panic!("Unsupported database type"),
+        }
+    }
+}
+
