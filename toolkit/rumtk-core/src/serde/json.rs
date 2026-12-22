@@ -19,8 +19,9 @@
  */
 use crate::base::RUMResult;
 use crate::strings::{rumtk_format, RUMString};
-pub use rumtk_arena::serde::*;
-use serde_json::{from_str, to_string};
+pub use rumtk_arena::serde;
+use serde::serde_json::{from_str, to_string};
+pub use serde::*;
 
 #[inline(always)]
 pub fn from_json<T>(input: &str) -> RUMResult<T>
