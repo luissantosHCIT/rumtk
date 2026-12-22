@@ -18,5 +18,16 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+pub use std::time::Duration as RUMSTDDuration;
 pub use time::Duration as RUMDuration;
 pub use tokio::time::Duration as RUMAsyncDuration;
+
+pub trait RUMToSTDDuration {
+    fn to_std_duration(&self) -> std::time::Duration;
+}
+
+impl RUMToSTDDuration for RUMDuration {
+    fn to_std_duration(&self) -> std::time::Duration {
+        std::time::Duration::from_secs_f64(self.as_seconds_f64())
+    }
+}

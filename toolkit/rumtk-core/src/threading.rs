@@ -495,12 +495,12 @@ pub mod threading_functions {
     use crate::base::RUMResult;
     use crate::net::tcp::{AsyncOwnedRwLockReadGuard, AsyncOwnedRwLockWriteGuard, SafeLockReadGuard, SafeLockWriteGuard, SafeTokioRuntime};
     use crate::threading::thread_primitives::{AsyncRwLock, SafeLock};
+    use crate::time::{RUMDuration, RUMToSTDDuration};
     use num_cpus;
     use std::future::Future;
     use std::slice::SliceIndex;
     use std::sync::{Arc, LazyLock};
     use std::thread::{available_parallelism, sleep as std_sleep};
-    use std::time::Duration;
     use tokio::runtime::Runtime;
     use tokio::task::JoinHandle;
     use tokio::time::sleep as tokio_sleep;
@@ -548,20 +548,23 @@ pub mod threading_functions {
         *DEFAULT_CPUS
     }
 
+    ///
+    /// sleep function
+    ///
     #[inline]
     pub fn sleep(s: f32) {
         let ns = s * NANOS_PER_SEC as f32;
-        let rounded_ns = ns.round() as u64;
-        let duration = Duration::from_nanos(rounded_ns);
-        std_sleep(duration);
+        let rounded_ns = ns.round() as i64;
+        let duration = RUMDuration::nanoseconds(rounded_ns);
+        std_sleep(duration.to_std_duration());
     }
 
     #[inline]
     pub async fn async_sleep(s: f32) {
         let ns = s * NANOS_PER_SEC as f32;
-        let rounded_ns = ns.round() as u64;
-        let duration = Duration::from_nanos(rounded_ns);
-        tokio_sleep(duration).await;
+        let rounded_ns = ns.round() as i64;
+        let duration = RUMDuration::nanoseconds(rounded_ns);
+        tokio_sleep(duration.to_std_duration()).await;
     }
 
     ///
