@@ -21,6 +21,7 @@ mod sqlite;
 mod connection;
 pub mod types;
 pub mod helpers;
+pub mod traits;
 
 pub use connection::{SQLConnectionOptions, SQLConnectionType, DEFAULT_WORKER_COUNT};
 pub use helpers::*;

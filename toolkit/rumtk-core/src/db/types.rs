@@ -17,6 +17,7 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+use crate::db::traits::RUMResolveSQLHandle;
 use crate::dependencies::sqlx;
 pub use sqlx::MySqlPool as RUMMySqlPool;
 pub use sqlx::PgPool as RUMPgPool;
@@ -35,10 +36,8 @@ pub enum SQLPool{
     MySQL(RUMMySqlPool),
 }
 
-impl ToOwned for SQLPool {
-    type Owned = RUMSqlitePool;
-
-    fn to_owned(&self) -> Self::Owned {
+impl RUMResolveSQLHandle<RUMSqlitePool> for SQLPool {
+    fn resolve(&self) -> &RUMSqlitePool {
         match self {
             SQLPool::SQLite(pool) => pool,
             _ => panic!("Unsupported database type"),
@@ -46,10 +45,8 @@ impl ToOwned for SQLPool {
     }
 }
 
-impl ToOwned for SQLPool {
-    type Owned = RUMPgPool;
-
-    fn to_owned(&self) -> Self::Owned {
+impl RUMResolveSQLHandle<RUMPgPool> for SQLPool {
+    fn resolve(&self) -> &RUMPgPool {
         match self {
             SQLPool::PostgreSQL(pool) => pool,
             _ => panic!("Unsupported database type"),
@@ -57,10 +54,8 @@ impl ToOwned for SQLPool {
     }
 }
 
-impl ToOwned for SQLPool {
-    type Owned = RUMMySqlPool;
-
-    fn to_owned(&self) -> Self::Owned {
+impl RUMResolveSQLHandle<RUMMySqlPool> for SQLPool {
+    fn resolve(&self) -> &RUMMySqlPool {
         match self {
             SQLPool::MySQL(pool) => pool,
             _ => panic!("Unsupported database type"),
