@@ -18,6 +18,7 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+pub use serde;
 pub use serde::{
     de::Error as RUMDeJsonError,
     de::Visitor as RUMDeJsonVisitor,
@@ -30,5 +31,9 @@ pub use serde::{
     Serialize as RUMSerJson,
     Serializer as RUMJsonSerializer,
 };
+
+pub use serde_big_array;
+pub use serde_big_array::BigArray as RUMSerDeBigArray;
+pub use serde_json;
 
 
