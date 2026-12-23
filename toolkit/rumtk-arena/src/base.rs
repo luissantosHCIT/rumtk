@@ -34,7 +34,7 @@ pub type RUMVec<T> = Vec<T>;
 
 
 /////////////////////// Structs ////////////////////////////////
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct RUMError{
     pub message: RUMString,
 }
