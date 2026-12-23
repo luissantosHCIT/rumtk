@@ -19,10 +19,11 @@
  */
 use crate::buffers::RUMBuffer;
 use crate::cast_to_nonnull;
+use core::fmt::Display;
 pub use format as rumtk_format;
+use std::error::Error;
 
 pub type RUMString = String;
-pub type RUMError = RUMString;
 
 ///
 /// Type used for propagating error messages.
@@ -31,6 +32,21 @@ pub type RUMResult<T> = Result<T, RUMError>;
 
 pub type RUMVec<T> = Vec<T>;
 
+
+/////////////////////// Structs ////////////////////////////////
+#[derive(Debug)]
+pub struct RUMError{
+    pub message: RUMString,
+}
+
+/////////////////////// Traits ////////////////////////////////
+impl Display for RUMError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+
+impl Error for RUMError {}
 
 /////////////////////// Conversions ////////////////////////////////
 impl From<RUMBuffer> for RUMVec<u8> {
@@ -41,3 +57,14 @@ impl From<RUMBuffer> for RUMVec<u8> {
         unsafe { Self::from_parts(ptr, l, c) }
     }
 }
+
+/////////////////////// Macros ////////////////////////////////
+#[macro_export]
+macro_rules! rumtk_error {
+    ($($arg:tt)*) => {
+        return Err(RUMError {
+            message: format!($($arg)*),
+        });
+    };
+}
+
