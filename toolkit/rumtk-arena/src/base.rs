@@ -59,12 +59,15 @@ impl From<RUMBuffer> for RUMVec<u8> {
 }
 
 /////////////////////// Macros ////////////////////////////////
+
 #[macro_export]
 macro_rules! rumtk_error {
     ($($arg:tt)*) => {
-        return Err(RUMError {
-            message: format!($($arg)*),
-        });
+        use $crate::base::{RUMError, rumtk_format};
+        
+        Err(RUMError {
+            message: rumtk_format!($($arg)*),
+        })
     };
 }
 
