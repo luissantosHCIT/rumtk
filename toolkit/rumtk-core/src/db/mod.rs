@@ -201,7 +201,8 @@ macro_rules! rumtk_sql_connect {
         rumtk_sql_connect!(opts)
     }};
     ( $opts:expr ) => {{
-        use $crate::{rumtk_sql_connect_async, rumtk_resolve_task, rumtk_spawn_task, rumtk_format};
+        use $crate::strings::rumtk_format;
+        use $crate::{rumtk_sql_connect_async, rumtk_resolve_task, rumtk_spawn_task};
 
         let options = $opts.clone();
         let future = async move || {

@@ -22,10 +22,9 @@ use crate::buffers::RUMBuffer;
 use base64::prelude::*;
 use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::Encoding;
-pub use rumtk_arena::base::RUMString;
+pub use rumtk_arena::base::*;
 pub use rumtk_arena::mem::traits::*;
 use std::cmp::min;
-pub use std::format as rumtk_format;
 pub use std::primitive::str;
 use unicode_segmentation::UnicodeSegmentation;
 /**************************** Constants**************************************/
