@@ -18,14 +18,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use crate::utils::packaging::{minify_asset, Asset};
 use crate::rumtk_core::hash::has_same_hash;
 use crate::rumtk_core::strings::RUMString;
+use crate::utils::packaging::{minify_asset, Asset};
 use std::{fs, path};
 mod defaults;
 
-pub use defaults::*;
 use crate::rumtk_core::base::RUMResult;
+pub use defaults::*;
+use rumtk_core::rumtk_error;
 
 pub fn bundle_css(sources: &Vec<String>, out_dir: &str, out_file: &str, skip_default_css: bool) -> RUMResult<()> {
     let mut css: RUMString = match skip_default_css {
@@ -47,13 +48,13 @@ pub fn bundle_css(sources: &Vec<String>, out_dir: &str, out_file: &str, skip_def
         .to_str()
     {
         Some(path) => path,
-        None => return Err("Could not create path to CSS file!".into()),
+        None => return rumtk_error!("Could not create path to CSS file!"),
     };
 
     let minified = match minify_asset(Asset::CSS(&css))
     {
         Ok(minified) => minified,
-        Err(err) => return Err(format!("Failed to minify the CSS contents! {}", err).into()),
+        Err(err) => return rumtk_error!("Failed to minify the CSS contents! {}", err),
     };
 
     let file_exists = fs::exists(&out_path).unwrap_or_default();
@@ -69,7 +70,7 @@ pub fn bundle_css(sources: &Vec<String>, out_dir: &str, out_file: &str, skip_def
         println!("Generated minified CSS file!");
         match fs::write(&out_path, minified){
             Ok(_) => (),
-            Err(err) => return Err(format!("Failed to write to CSS file! {}", err).into()),
+            Err(err) => return rumtk_error!("Failed to write to CSS file! {}", err),
         };
     }
     Ok(())

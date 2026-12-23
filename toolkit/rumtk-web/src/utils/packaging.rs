@@ -19,9 +19,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use minifier::{css, html, js, json};
 use crate::rumtk_core::base::RUMResult;
 use crate::rumtk_core::strings::RUMString;
+use minifier::{css, html, js, json};
+use rumtk_core::rumtk_error;
 
 pub enum Asset<'a> {
     CSS(&'a str),
@@ -34,13 +35,13 @@ pub fn minify_asset(asset: Asset) -> RUMResult<RUMString> {
     match asset {
         Asset::CSS(css) => match css::minify(css) {
             Ok(css) => Ok(css.to_string()),
-            Err(err) => Err(err.to_string()),
+            Err(err) => rumtk_error!("{}", err.to_string()),
         },
         Asset::HTML(html) => Ok(html::minify(html).to_string()),
         Asset::JSON(json) => Ok(json::minify(json).to_string()),
         Asset::JS(js) => match js::minify(js) {
             Ok(js) => Ok(js.to_string()),
-            Err(err) => Err(err.to_string()),
+            Err(err) => rumtk_error!("{}", err.to_string()),
         },
     }
 }
