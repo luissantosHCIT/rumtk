@@ -25,6 +25,7 @@ use crate::rumtk_core::strings::{
     rumtk_format, RUMString,
 };
 use crate::rumtk_core::types::{RUMHashMap, RUMID};
+use rumtk_core::rumtk_error;
 
 use crate::utils::defaults::*;
 use crate::{RUMWebData, RouterForm};

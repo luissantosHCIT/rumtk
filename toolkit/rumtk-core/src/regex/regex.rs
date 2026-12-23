@@ -25,6 +25,7 @@ use crate::strings::{rumtk_format, RUMString};
 use crate::types::RUMHashMap;
 use regex::Regex;
 use rumtk_arena::base::RUMVec;
+use rumtk_arena::rumtk_error;
 use std::fmt::Debug;
 /**************************** Globals **************************************/
 static mut RE_CACHE: RUMRegexCache = new_cache();

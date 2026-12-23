@@ -33,6 +33,7 @@ pub mod v2_base_types {
     use rumtk_core::strings::RUMString;
     use rumtk_core::strings::{rumtk_format, AsStr};
 
+    use rumtk_core::rumtk_error;
     use std::fmt::Debug;
     /**************************** Constants**************************************/
     // Regex
@@ -136,13 +137,13 @@ pub mod v2_base_types {
                     truncation_character: V2_TRUNCATION_CHARACTER,
                 }),
                 0 => Ok(Self::new()),
-                _ => rumtk_error!("Wrong count of parsing characters in message header!")),
+                _ => rumtk_error!("Wrong count of parsing characters in message header!"),
             }
         }
 
         pub fn from(input: &[u8]) -> V2Result<Self> {
             if input.is_empty() {
-                return rumtk_error!("Message is empty or something went wrong extracting header!"));
+                return rumtk_error!("Message is empty or something went wrong extracting header!");
             }
 
             let msh_header_start = Self::find_msh(input)?;
@@ -150,7 +151,7 @@ pub mod v2_base_types {
             let msh_segment_end = msh_segment_start + buffer_find(&input[msh_segment_start + 1..], &[input[msh_segment_start]]);
 
             if msh_segment_start > input.len() || msh_segment_end > input.len() {
-                return rumtk_error!("Failure to extract separator/terminator characters from message! Maybe the message is malformed!"))
+                return rumtk_error!("Failure to extract separator/terminator characters from message! Maybe the message is malformed!")
             }
 
             V2ParserCharacters::from_fragment(&input[msh_segment_start..msh_segment_end])
@@ -167,7 +168,7 @@ pub mod v2_base_types {
                 return Ok(indx);
             }
 
-            rumtk_error!("No MSH segment found! The message is malformed or incomplete!"))
+            rumtk_error!("No MSH segment found! The message is malformed or incomplete!")
         }
 
         pub fn validate_msh_key_chars(
@@ -177,13 +178,13 @@ pub mod v2_base_types {
                 return rumtk_error!(
                     "Too few parser characters! Is MSH malformed? => {:?}",
                     buffer_to_str(&msg_key_chars)?
-                ));
+                );
             }
             if msg_key_chars.len() > 6 {
                 return rumtk_error!(
                     "Too many parser characters! Is MSH malformed? => {:?}",
                     buffer_to_str(&msg_key_chars)?
-                ));
+                );
             }
             if is_unique_bytes(msg_key_chars) {
                 return Ok(());
@@ -191,7 +192,7 @@ pub mod v2_base_types {
             rumtk_error!(
                 "Unknown malformed parser characters! Is MSH malformed? => {:?}",
                     buffer_to_str(&msg_key_chars)?
-            ))
+            )
         }
 
         pub fn to_buffer(&self) -> RUMBuffer {
@@ -848,6 +849,7 @@ pub mod v2_base_types {
 pub mod v2_primitives {
     pub use crate::hl7_v2_base_types::v2_base_types::*;
     use rumtk_core::regex::string_search;
+    use rumtk_core::rumtk_error;
     use rumtk_core::strings::{
         rumtk_format, AsStr, RUMString, StringUtils, DOT_STR,
     };
@@ -873,7 +875,7 @@ pub mod v2_primitives {
         let r = string_search(input, regex)?;
 
         match r.is_empty() {
-            true => rumtk_error!("Empty results detected! Input string validation failure! Input: {}\nRegex used: {}", input, regex)),
+            true => rumtk_error!("Empty results detected! Input string validation failure! Input: {}\nRegex used: {}", input, regex),
             false => Ok(r.to_string())
         }
     }
@@ -888,7 +890,7 @@ pub mod v2_primitives {
                 REGEX_VALIDATE_DATETIME,
             )?;
             match input.len() {
-                0..=3 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 4 characters. => [{}] ", input)),
+                0..=3 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 4 characters. => [{}] ", input),
                 _ => Ok(V2DateTime::from_str(&validated)?),
             }
         }
@@ -902,7 +904,7 @@ pub mod v2_primitives {
                 REGEX_VALIDATE_DATETIME,
             )?;
             match input.len() {
-                0..=3 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 4 characters. => [{}] ", input)),
+                0..=3 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 4 characters. => [{}] ", input),
                 _ => Ok(V2Date::from_str(&validated)?),
             }
         }
@@ -916,7 +918,7 @@ pub mod v2_primitives {
                 REGEX_VALIDATE_DATETIME,
             )?;
             match input.len() {
-                0..=1 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 2 characters. => [{}] ", input)),
+                0..=1 => rumtk_error!("Cannot build V2DateTime type due to the string input being smaller than 2 characters. => [{}] ", input),
                 _ => Ok(V2Date::from_str(rumtk_format!("19700101{}", &validated).as_str())?),
             }
         }
@@ -927,7 +929,7 @@ pub mod v2_primitives {
             let truncated_input = input.truncate(TRUNCATE_NM as usize);
 
             if truncated_input.starts_with(DOT_STR) {
-                return rumtk_error!("Malformed floating point number string. The standard forbids starting with a period for input {}!", truncated_input));
+                return rumtk_error!("Malformed floating point number string. The standard forbids starting with a period for input {}!", truncated_input);
             }
 
             let validated =
@@ -937,7 +939,7 @@ pub mod v2_primitives {
                 Err(why) => rumtk_error!(
                     "Error parsing string into numeric type V2NM. Input: {}",
                     validated
-                )),
+                ),
             }
         }
 
@@ -953,7 +955,7 @@ pub mod v2_primitives {
                 Err(why) => rumtk_error!(
                     "Error parsing string into Sequence ID type V2SI. Input: {}",
                     validated
-                )),
+                ),
             }
         }
 
@@ -965,7 +967,7 @@ pub mod v2_primitives {
                 return rumtk_error!(
                     "Error parsing string into Sequence ID type V2SI. Input: {}",
                     validated
-                ));
+                );
             }
             Ok(validated)
         }
@@ -1003,7 +1005,7 @@ pub mod v2_primitives {
                 // Returning error for now, maybe in the future we should cheat and simply call to_v2formattedtext() automatically.
                 return rumtk_error!("Error parsing string into string data type V2ST/V2IS. The string is longer than {} characters. Consider using V2FT or V2TX data type casting methods for input: {}",
                     TRUNCATE_ST, validated
-                ));
+                );
             }
             Ok(V2ST::from(validated))
         }

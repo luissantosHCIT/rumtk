@@ -20,11 +20,12 @@
  */
 mod email;
 
-use crate::utils::APIFunction;
-use crate::{APIPath, FormData, HTMLResult, RUMWebData, SharedAppState};
 use crate::rumtk_core::cache::{new_cache, LazyRUMCache};
 use crate::rumtk_core::strings::{rumtk_format, RUMString};
 use crate::rumtk_core::{rumtk_cache_get, rumtk_cache_push};
+use crate::utils::APIFunction;
+use crate::{APIPath, FormData, HTMLResult, RUMWebData, SharedAppState};
+use rumtk_core::rumtk_error;
 
 pub type APICache = LazyRUMCache<RUMString, APIFunction>;
 pub type APIItem<'a> = (&'a str, APIFunction);
@@ -37,7 +38,7 @@ const DEFAULT_API_HANDLER: APIFunction =
         rumtk_error!(
             "No handler registered for API endpoint => {}",
             path
-        ))
+        )
     };
 
 pub fn register_api_endpoint(name: &str, api_handler: APIFunction) -> APICacheItem {

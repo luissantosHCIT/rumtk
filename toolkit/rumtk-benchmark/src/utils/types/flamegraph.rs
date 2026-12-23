@@ -17,12 +17,12 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+use rumtk_web::conversions::to_data_uri;
 use rumtk_web::rumtk_core::buffers::buffer_to_string;
 use rumtk_web::rumtk_core::buffers::*;
 use rumtk_web::rumtk_core::regex::string_find_value;
 use rumtk_web::rumtk_core::serde::{RUMDeJson, RUMSerJson};
 use rumtk_web::rumtk_core::strings::RUMString;
-use rumtk_web::conversions::to_data_uri;
 use rumtk_web::RUMWebTemplate;
 use std::convert::TryFrom;
 use std::fmt::Debug;
@@ -44,7 +44,7 @@ pub struct FlamegraphBenchmarkVisualizer {
 }
 
 impl TryFrom<&RUMBuffer> for FlamegraphBenchmarkVisualizer {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(report: &RUMBuffer) -> Result<Self, Self::Error> {
         let report_string = buffer_to_string(report)?;
         let flamegraph_html = string_find_value::<RUMString>(&report_string, &["(?s)<\\?xml.*</svg>"]).unwrap_or_default();

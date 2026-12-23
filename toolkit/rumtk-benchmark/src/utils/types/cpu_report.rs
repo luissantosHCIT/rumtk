@@ -43,7 +43,7 @@ pub struct CPUBenchmarkReport {
 }
 
 impl TryFrom<&RUMBuffer> for CPUBenchmarkReport {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(report: &RUMBuffer) -> Result<Self, Self::Error> {
         let data = buffer_to_string(report)?;
         Ok(Self {

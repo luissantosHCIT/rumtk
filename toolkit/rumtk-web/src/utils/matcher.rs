@@ -20,6 +20,7 @@
  */
 use crate::components::app::app_shell::app_shell;
 use crate::components::job_loader::job_loader;
+use crate::rumtk_core::strings::rumtk_format;
 use crate::utils::defaults::DEFAULT_ROBOT_TXT;
 use crate::utils::form_data::compile_form_data;
 use crate::utils::types::SharedAppState;
@@ -28,7 +29,7 @@ use crate::{rumtk_web_get_api_endpoint, rumtk_web_render_template, RUMWebData, R
 use axum::body::Body;
 use axum::http::Response;
 use axum::response::{Html, IntoResponse};
-use crate::rumtk_core::strings::rumtk_format;
+use rumtk_core::rumtk_error;
 
 pub async fn default_robots_matcher(
     _path: Vec<RUMString>,
@@ -73,7 +74,7 @@ pub async fn default_api_matcher(
     let form_data = compile_form_data(&mut form).await?;
     let api_endpoint = match rumtk_web_get_api_endpoint!(&path) {
         Some(endpoint) => endpoint,
-        None => return rumtk_error!("Requested endpoint is not registered!"))
+        None => return rumtk_error!("Requested endpoint is not registered!")
     };
     api_endpoint(path, params, form_data, state)
 }

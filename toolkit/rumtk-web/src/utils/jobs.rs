@@ -24,6 +24,7 @@ use crate::rumtk_core::buffers::*;
 use crate::rumtk_core::id::id_to_uuid;
 use crate::rumtk_core::strings::rumtk_format;
 use crate::rumtk_core::threading::threading_manager::{Task, TaskID, TaskManager};
+use rumtk_core::rumtk_error;
 
 pub type JobID = TaskID;
 pub type JobBuffer = RUMBuffer;
@@ -50,7 +51,7 @@ pub fn get_manager() -> RUMResult<&'static mut JobManager> {
     unsafe {
         match TASK_MANAGER.as_mut() {
             Some(m) => Ok(m),
-            None => return rumtk_error!("TaskManager is not initialized")),
+            None => return rumtk_error!("TaskManager is not initialized"),
         }
     }
 }

@@ -17,5 +17,11 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-pub mod auth_types;
+pub mod user;
 pub mod helpers;
+pub mod constants;
+pub mod sql;
+pub mod types;
+pub mod session;
+pub mod credentials;
+pub mod backend;

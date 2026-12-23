@@ -53,6 +53,7 @@ pub mod threading_manager {
     use crate::threading::threading_functions::{async_sleep, sleep};
     use crate::types::{RUMHashMap, RUMID};
     use crate::{rumtk_init_threads, rumtk_resolve_task, threading};
+    use rumtk_arena::rumtk_error;
     use std::fmt::Debug;
     use std::future::Future;
     use std::sync::Arc;
@@ -333,7 +334,7 @@ pub mod threading_manager {
 
             let task = match self.tasks.write().unwrap().remove(task_id) {
                 Some(task) => task.clone(),
-                None => return rumtk_error!("No task with id {}", task_id)),
+                None => return rumtk_error!("No task with id {}", task_id),
             };
 
             Ok(task.result)
@@ -363,7 +364,7 @@ pub mod threading_manager {
 
             let task = match self.tasks.write().unwrap().remove(task_id) {
                 Some(task) => task.clone(),
-                None => return rumtk_error!("No task with id {}", task_id)),
+                None => return rumtk_error!("No task with id {}", task_id),
             };
 
             Ok(task.result)

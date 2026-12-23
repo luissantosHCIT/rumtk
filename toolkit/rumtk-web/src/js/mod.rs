@@ -19,6 +19,7 @@
  */
 use crate::rumtk_core::base::RUMResult;
 use crate::rumtk_core::strings::{rumtk_format, RUMString};
+use rumtk_core::rumtk_error;
 use std::{fs, path};
 
 mod default_library;
@@ -45,7 +46,7 @@ pub fn rumtk_web_js_get_item(item_name: &str) -> RUMResult<RUMString> {
         .to_str()
     {
         Some(path) => path.to_string(),
-        None => return rumtk_error!("Could not create path to JS file {}!", item_name)),
+        None => return rumtk_error!("Could not create path to JS file {}!", item_name),
     };
     match fs::exists(&out_path) {
         Ok(result) => match result {

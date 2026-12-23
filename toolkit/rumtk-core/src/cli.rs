@@ -47,7 +47,7 @@ pub mod cli_utils {
     use crate::strings::{rumtk_format, RUMString};
     use crate::sys::io::{get_fd_flags, set_fd_flags, set_fd_nonblock};
     use crate::types::RUMCLIParser;
-    use rumtk_arena::AsRUMSlice;
+    use rumtk_arena::{rumtk_error, AsRUMSlice};
     use std::io::{stdin, stdout, ErrorKind, IsTerminal, Read, StdinLock, Write};
     use std::os::fd::AsRawFd;
     #[cfg(any(target_os = "windows"))]

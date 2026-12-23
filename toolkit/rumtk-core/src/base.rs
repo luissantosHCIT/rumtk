@@ -21,6 +21,8 @@ use crate::strings::rumtk_format;
 use std::collections::VecDeque;
 
 pub use rumtk_arena::base::*;
+use rumtk_arena::rumtk_error;
+
 pub type RUMVecDeque<T> = VecDeque<T>;
 
 pub fn is_unique<T>(data: &RUMVec<T>) -> bool
@@ -95,7 +97,7 @@ pub fn clamp_index(given_indx: &isize, max_size: &isize) -> RUMResult<usize> {
         return rumtk_error!(
             "Index {} is invalid! Use 1-indexed values if using positive indices.",
             given_indx
-        ));
+        );
     }
 
     if *given_indx >= neg_max_indx && *given_indx < 0 {
@@ -111,5 +113,5 @@ pub fn clamp_index(given_indx: &isize, max_size: &isize) -> RUMResult<usize> {
         given_indx,
         neg_max_indx,
         max_size
-    ))
+    )
 }

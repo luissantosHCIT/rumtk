@@ -20,8 +20,7 @@
 use crate::hl7_v2_base_types::v2_base_types::V2Result;
 use crate::hl7_v2_parser::v2_parser::V2Message;
 use pyo3::pyclass;
-use rumtk_core::buffers::*;
-use rumtk_core::strings::RUMString;
+use rumtk_core::base::RUMError;
 use std::sync::Arc;
 
 #[derive(Default, Debug, PartialEq, Clone)]
@@ -31,7 +30,7 @@ pub struct PyV2Message {
 }
 
 impl TryFrom<&V2Message> for PyV2Message {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(msg: &V2Message) -> V2Result<PyV2Message> {
         Ok(PyV2Message {
             data: Arc::new(msg.clone()),
@@ -40,7 +39,7 @@ impl TryFrom<&V2Message> for PyV2Message {
 }
 
 impl TryFrom<V2Message> for PyV2Message {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(msg: V2Message) -> V2Result<PyV2Message> {
         Ok(PyV2Message {
             data: Arc::new(msg),

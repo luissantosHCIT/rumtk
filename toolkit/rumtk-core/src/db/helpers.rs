@@ -20,6 +20,7 @@
 use crate::db::{sqlite, types::SQLPool, SQLConnectionOptions, SQLConnectionType};
 use crate::strings::rumtk_format;
 use rumtk_arena::base::RUMResult;
+use rumtk_arena::rumtk_error;
 
 pub async fn connect(config: &SQLConnectionOptions) -> RUMResult<SQLPool>
 {
@@ -28,6 +29,6 @@ pub async fn connect(config: &SQLConnectionOptions) -> RUMResult<SQLPool>
             let connection = sqlite::connect(config).await?;
             Ok(SQLPool::SQLite(connection))
         },
-        _ => rumtk_error!("Unsupported database type: {:?}", config))
+        _ => rumtk_error!("Unsupported database type: {:?}", config)
     }
 }

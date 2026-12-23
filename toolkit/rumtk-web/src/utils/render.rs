@@ -26,6 +26,7 @@ use crate::rumtk_core::strings::{
 use crate::types::HTMLResult;
 use crate::{RUMWebRedirect, RUMWebTemplate};
 use pulldown_cmark::Options;
+use rumtk_core::rumtk_error;
 use std::sync::LazyLock;
 
 pub static MARKDOWN_OPTIONS: LazyLock<Options> = LazyLock::new(|| -> Options {
@@ -129,7 +130,7 @@ pub fn rumtk_web_render<T: RUMWebTemplate>(template: T, url: RUMWebRedirect) -> 
         }
         Err(e) => {
             let tn = std::any::type_name::<T>();
-            rumtk_error!("Template {tn} render failed: {e:?}"))
+            rumtk_error!("Template {tn} render failed: {e:?}")
         }
     }
 }

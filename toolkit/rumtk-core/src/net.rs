@@ -35,6 +35,8 @@ pub mod tcp {
         rumtk_new_lock, rumtk_resolve_task, rumtk_wait_on_task,
     };
     use ahash::HashMapExt;
+    use rumtk_arena::base::RUMError;
+    use rumtk_arena::rumtk_error;
     use std::collections::VecDeque;
     use std::sync::Arc;
     pub use tokio::net::{TcpListener, TcpStream};
@@ -79,7 +81,7 @@ pub mod tcp {
                     "Unable to connect to {} because {}",
                     &addr.as_str(),
                     &e
-                )),
+                ),
             }
         }
 
@@ -102,7 +104,7 @@ pub mod tcp {
                 return rumtk_error!(
                     "{} disconnected!",
                     &self.socket.peer_addr().unwrap().to_string()
-                ));
+                );
             }
 
             match self.socket.write_all(msg.as_slice()).await {
@@ -113,7 +115,7 @@ pub mod tcp {
                         "Unable to send message to {} because {}",
                         &self.socket.local_addr().unwrap().to_string(),
                         &e
-                    ))
+                    )
                 }
             }
         }
@@ -129,7 +131,7 @@ pub mod tcp {
                 return rumtk_error!(
                     "{} disconnected!",
                     &self.socket.peer_addr().unwrap().to_string()
-                ));
+                );
             }
 
             loop {
@@ -152,7 +154,7 @@ pub mod tcp {
                         rumtk_error!(
                             "Received 0 bytes from {}! It might have disconnected!",
                             &self.socket.peer_addr().unwrap().to_string()
-                        ))
+                        )
                     }
                     MESSAGE_BUFFER_SIZE => Ok((RUMNetMessage::from(buf), true)),
                     _ => Ok((RUMNetMessage::from(buf[0..n].to_vec()), false)),
@@ -166,7 +168,7 @@ pub mod tcp {
                         "Error receiving message from {} because {}",
                         &self.socket.peer_addr().unwrap().to_string(),
                         &e
-                    ))
+                    )
                 }
             }
         }
@@ -266,7 +268,7 @@ pub mod tcp {
                         "Unable to bind to {} because {}",
                         &address.as_str(),
                         &e
-                    ))
+                    )
                 }
             };
 
@@ -305,7 +307,7 @@ pub mod tcp {
                     let client = RUMClient::accept(socket).await?;
                     let client_id = match client.get_address(false).await {
                         Some(client_id) => client_id,
-                        None => return rumtk_error!("Accepted client returned no peer address. This should not be happening!"))
+                        None => return rumtk_error!("Accepted client returned no peer address. This should not be happening!")
                     };
                     clients
                         .write()
@@ -316,7 +318,7 @@ pub mod tcp {
                 Err(e) => rumtk_error!(
                     "Error accepting incoming client! Error: {}",
                     e
-                )),
+                ),
             }
         }
 
@@ -339,7 +341,7 @@ pub mod tcp {
 
         pub async fn send(&self, client_id: &RUMString, msg: &RUMNetMessage) -> RUMResult<()> {
             let client = self.get_client(client_id).await?;
-            let mut err = RUMString::default();
+            let mut err = RUMError::default();
 
             for _ in 0..NET_RETRIES {
                 match lock_client_ex(&client).await.send(msg).await {
@@ -356,7 +358,7 @@ pub mod tcp {
                 "Failed to send message after reaching retry limit of {}s because => {}",
                 NET_RETRIES as f32 * NET_SLEEP_TIMEOUT,
                 err
-            ))
+            )
         }
 
         pub async fn disconnect(client: &RUMNetClient) {
@@ -366,7 +368,7 @@ pub mod tcp {
         pub async fn get_client(&self, client: &RUMString) -> RUMResult<RUMNetClient> {
             match self.clients.read().await.get(client) {
                 Some(client) => Ok(client.clone()),
-                _ => rumtk_error!("Client {} not found!", client)),
+                _ => rumtk_error!("Client {} not found!", client),
             }
         }
 
@@ -493,7 +495,7 @@ pub mod tcp {
                 None => {
                     return rumtk_error!(
                         "No IP address or port provided for connection!"
-                    ))
+                    )
                 }
             };
             Ok(RUMClient::connect(ip, *port).await?)
@@ -640,7 +642,7 @@ pub mod tcp {
                 None => {
                     return rumtk_error!(
                         "No IP address or port provided for connection!"
-                    ))
+                    )
                 }
             };
             Ok(RUMServer::new(ip, *port).await?)

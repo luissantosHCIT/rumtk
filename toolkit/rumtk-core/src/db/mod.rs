@@ -202,7 +202,7 @@ macro_rules! rumtk_sql_connect {
     }};
     ( $opts:expr ) => {{
         use $crate::strings::rumtk_format;
-        use $crate::{rumtk_sql_connect_async, rumtk_resolve_task, rumtk_spawn_task};
+        use $crate::{rumtk_sql_connect_async, rumtk_resolve_task, rumtk_spawn_task, rumtk_error};
 
         let options = $opts.clone();
         let future = async move || {
@@ -217,7 +217,7 @@ macro_rules! rumtk_sql_connect {
 
         match result {
             Ok(pool) => Ok(pool),
-            Err(err) => rumtk_error!("Error creating connection pool! => {}", err)),
+            Err(err) => rumtk_error!("Error creating connection pool! => {}", err),
         }
     }};
 }

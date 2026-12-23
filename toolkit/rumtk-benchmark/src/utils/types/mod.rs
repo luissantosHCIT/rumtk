@@ -19,7 +19,6 @@
  */
 use rumtk_web::rumtk_core::buffers::*;
 use rumtk_web::rumtk_core::serde::{RUMDeJson, RUMSerJson};
-use rumtk_web::rumtk_core::strings::RUMString;
 use rumtk_web::RUMWebTemplate;
 use std::convert::TryFrom;
 use std::fmt::Debug;
@@ -73,7 +72,7 @@ pub struct BenchmarkReport {
 }
 
 impl<'a> TryFrom<ReportRawResults<'a>> for BenchmarkReport {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(data: ReportRawResults) -> Result<Self, Self::Error>
     {
         let (cpu_info, raw_report, raw_visualization, cpu_summary, cpu_performance, cpu_cache_details) = data;

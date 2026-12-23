@@ -70,6 +70,7 @@ pub mod pipeline_functions {
 
     use crate::buffers::*;
     use crate::rumtk_resolve_sync_task;
+    use rumtk_arena::rumtk_error;
     use std::process::{Command, Stdio};
 
     const DEFAULT_PROCESS_ASYNC_WAIT: f32 = 0.001;
@@ -147,7 +148,7 @@ pub mod pipeline_functions {
                 "Failed to spawn process {:?} because => {}",
                 cmd.get_program(),
                 e
-            )),
+            ),
         }
     }
 
@@ -193,7 +194,7 @@ pub mod pipeline_functions {
                 return rumtk_error!(
                     "No stdout handle found for process {}.",
                     process.id()
-                ));
+                );
             }
         });
         let _ = piped.stdin(process_stdout);
@@ -241,7 +242,7 @@ pub mod pipeline_functions {
             Err(e) => rumtk_error!(
                 "Issue reading last process output because => {}",
                 e
-            )),
+            ),
         }
     }
 
@@ -313,7 +314,7 @@ pub mod pipeline_functions {
                             "Failed to pipe data to stdin of process {} because => {}",
                             process.id(),
                             e
-                        ))
+                        )
                     }
                 },
                 None => {}

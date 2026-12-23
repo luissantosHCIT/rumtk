@@ -17,12 +17,13 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-pub use reqwest::{Client, Error as RequestError, Request, Response};
 use crate::rumtk_core::base::RUMResult;
 use crate::rumtk_core::buffers::RUMBuffer;
 use crate::rumtk_core::rumtk_resolve_task;
 use crate::rumtk_core::serde::RUMSerJson;
 use crate::rumtk_core::strings::rumtk_format;
+pub use reqwest::{Client, Error as RequestError, Request, Response};
+use rumtk_core::rumtk_error;
 
 pub type RUMWebClient = Client;
 pub type RUMWebClientResponse = (u16, RUMBuffer);

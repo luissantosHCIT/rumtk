@@ -99,7 +99,7 @@ impl BenchmarkMeta {
 }
 
 impl<'a> TryFrom<MetaData> for BenchmarkMeta {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(data: MetaData) -> Result<Self, Self::Error>
     {
         let (cpu_info, cpu_hw_metrics, cpu_cache_metrics) = data;

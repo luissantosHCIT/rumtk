@@ -34,6 +34,7 @@ use crate::rumtk_core::rumtk_spawn_task;
 use crate::rumtk_core::strings::rumtk_format;
 use axum::routing::{get, post};
 use axum::Router;
+use rumtk_core::rumtk_error;
 use tower_http::compression::{CompressionLayer, DefaultPredicate};
 use tower_http::services::ServeDir;
 
@@ -58,7 +59,7 @@ where
     println!("binding IP {}", listening_ip.as_str());
     let listener = match RUMTcpListener::bind(listening_ip.as_str()).await {
         Ok(listener) => listener,
-        Err(err) => return rumtk_error!("There was an issue biding the listener. {}", err)),
+        Err(err) => return rumtk_error!("There was an issue biding the listener. {}", err),
     };
     println!("listening on {}", listener.local_addr().unwrap());
 
@@ -119,10 +120,7 @@ where
                 None => (),
             };
 
-            match axum_app_handle.await {
-                Ok(r) => r,
-                Err(e) => rumtk_error!("There was an issue running the server: {}",e)
-            }
+            axum_app_handle.await.unwrap_or_else(|e| rumtk_error!("There was an issue running the server: {}",e))
         },
         false => Ok(()),
     }

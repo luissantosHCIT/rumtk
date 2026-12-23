@@ -21,9 +21,10 @@ mod gcaptcha;
 
 use super::captchas::gcaptcha::gcaptcha;
 use crate::components::form::form_node::{FormNode, ToFormNode};
+use crate::rumtk_core::strings::{rumtk_format, RUMString};
 use crate::utils::types::SharedAppState;
 use crate::{rumtk_web_get_config, ComponentResult, RUMWebTemplate, RUMWebTemplateSafe, DEFAULT_TEXTMAP};
-use crate::rumtk_core::strings::{rumtk_format, RUMString};
+use rumtk_core::rumtk_error;
 use std::string::ToString;
 
 const DEFAULT_CAPTCHA: &str = "gcaptcha";
@@ -56,6 +57,6 @@ pub fn captcha<'a>(widget_id: &str, state: SharedAppState) -> ComponentResult<Fo
                 captcha: rendered_captcha.to_string()
             }.to_form_node())
         }
-        _ => rumtk_error!("Captcha <{captcha_type}> not implemented!")),
+        _ => rumtk_error!("Captcha <{captcha_type}> not implemented!"),
     }
 }

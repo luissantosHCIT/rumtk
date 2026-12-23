@@ -86,7 +86,7 @@ pub struct BasicBenchmarkReport {
 }
 
 impl TryFrom<&RUMBuffer> for BasicBenchmarkReport {
-    type Error = RUMString;
+    type Error = RUMError;
     fn try_from(report: &RUMBuffer) -> Result<Self, Self::Error> {
         let report_string = buffer_to_string(report)?;
         let s = report_string.as_str();

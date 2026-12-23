@@ -18,7 +18,8 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 use crate::base::RUMResult;
-use crate::strings::{rumtk_format, RUMString};
+use crate::strings::RUMString;
+use rumtk_arena::rumtk_error;
 pub use rumtk_arena::serde;
 use serde::serde_json::{from_str, to_string};
 pub use serde::*;
@@ -33,7 +34,7 @@ where
         Err(e) => rumtk_error!(
             "Failed to deserialize object because of {}",
             e
-        )),
+        ),
     }
 }
 

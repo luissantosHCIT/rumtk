@@ -190,7 +190,7 @@ pub mod mllp_v2 {
     //! ```
 
     use crate::hl7_v2_parser::v2_parser::rumtk_format;
-    use rumtk_core::base::{RUMResult, RUMVec};
+    use rumtk_core::base::{RUMError, RUMResult, RUMVec};
     pub use rumtk_core::net::tcp::{
         AsyncMutex, AsyncMutexGuard, ClientIDList, RUMClientHandle, RUMNetMessage, RUMServerHandle,
         ANYHOST, LOCALHOST,
@@ -199,10 +199,10 @@ pub mod mllp_v2 {
         AsyncRwLock, RUMClient, RUMNetClient, RUMNetClientMessageQueue, RUMNetMessageQueue,
         RUMServer, SafeServer,
     };
-    use rumtk_core::strings::{RUMString, EMPTY_RUMSTRING};
+    use rumtk_core::strings::RUMString;
     use rumtk_core::threading::threading_manager::SafeTaskArgs;
     use rumtk_core::types::RUMOrderedMap;
-    use rumtk_core::{rumtk_async_sleep, rumtk_create_task, rumtk_exec_task, rumtk_resolve_task};
+    use rumtk_core::{rumtk_async_sleep, rumtk_create_task, rumtk_error, rumtk_exec_task, rumtk_resolve_task};
     use std::sync::{Arc, Mutex};
     use std::thread::JoinHandle;
 
@@ -291,14 +291,14 @@ pub mod mllp_v2 {
             return rumtk_error!(
                 "Message is empty and malformed! Got: {:?}",
                 message
-            ));
+            );
         }
         let start_index = match message.iter().position(|&c| c == SB) {
             Some(i) => i + 1,
             None => {
                 return rumtk_error!(
                     "Message is malformed! No Start Block character found!"
-                ))
+                )
             }
         };
         let end_index = match message.iter().position(|&c| c == EB) {
@@ -306,7 +306,7 @@ pub mod mllp_v2 {
             None => {
                 return rumtk_error!(
                     "Message is malformed! No End Block character found!"
-                ))
+                )
             }
         };
         Ok(RUMNetMessage::from(&message[start_index..end_index]))
@@ -506,7 +506,7 @@ pub mod mllp_v2 {
         /// a valid response or reach the maximum timeout defined in [TIMEOUT_SOURCE](TIMEOUT_SOURCE).
         ///
         pub async fn send_message(&mut self, message: &RUMNetMessage, endpoint: &RUMString) -> RUMResult<()> {
-            let mut last_error = EMPTY_RUMSTRING.to_owned();
+            let mut last_error = RUMError::default();
             for i in 0..RETRY_SOURCE {
                 self.send(message, endpoint).await?;
                 match self.wait_for_send_ack(endpoint).await {
@@ -523,7 +523,7 @@ pub mod mllp_v2 {
                 &endpoint,
                 &RETRY_SOURCE,
                 last_error
-            ))
+            )
         }
 
         ///
@@ -551,7 +551,7 @@ pub mod mllp_v2 {
                             return rumtk_error!(
                                 "Endpoint {} responded with a negative acknowledgement. That means they failed to parse or store our message!",
                                 &endpoint
-                            ));
+                            );
                         }
                     }
                     None => {}
@@ -561,7 +561,7 @@ pub mod mllp_v2 {
             rumtk_error!(
                 "Timeout reached attempting to send message to {}!",
                 &endpoint
-            ))
+            )
         }
 
         pub async fn send(&mut self, message: &RUMNetMessage, endpoint: &RUMString) -> RUMResult<()> {
@@ -656,7 +656,7 @@ pub mod mllp_v2 {
                 }
                 rumtk_async_sleep!(TIMEOUT_STEP_DESTINATION).await
             }
-            rumtk_error!("Timeout reached while awaiting for message!"))
+            rumtk_error!("Timeout reached while awaiting for message!")
         }
 
         ///
@@ -822,7 +822,7 @@ pub mod mllp_v2 {
                         Some(val) => Ok(val),
                         None => rumtk_error!(
                             "Expected IP:Port address string but found nothing!"
-                        )),
+                        ),
                     }
                 },
                 vec![self.channel.clone()]
@@ -842,10 +842,10 @@ pub mod mllp_v2_helpers {
     use rumtk_core::base::RUMResult;
     use rumtk_core::net::tcp::{ClientIDList, ConnectionInfo, RUMNetMessage, NET_SLEEP_TIMEOUT};
     use rumtk_core::net::tcp_helpers::to_ip_port;
-    use rumtk_core::rumtk_sleep;
     use rumtk_core::strings::{rumtk_format, RUMString};
     use rumtk_core::threading::thread_primitives::SyncMutex;
     use rumtk_core::threading::threading_functions::block_on_task;
+    use rumtk_core::{rumtk_error, rumtk_sleep};
 
     ///
     /// Helper function for creating a thread-safe MLLP connection or listener layer.
@@ -869,7 +869,7 @@ pub mod mllp_v2_helpers {
                 Some(ip) => Ok(ip),
                 None => rumtk_error!(
                     "MLLP instance is missing an IP address. This is not expected!!!"
-                )),
+                ),
             }
         })?;
         Ok(to_ip_port(&address_str))

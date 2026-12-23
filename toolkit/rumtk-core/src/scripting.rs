@@ -29,6 +29,7 @@ pub mod python_utils {
 
     use pyo3::prelude::*;
     use pyo3::types::{PyList, PyTuple};
+    use rumtk_arena::rumtk_error;
 
     pub type RUMPyArgs = Py<PyTuple>;
     pub type RUMPyList = Py<PyList>;
@@ -45,21 +46,21 @@ pub mod python_utils {
             Ok(code) => Ok(code),
             Err(e) => rumtk_error!(
                 "Could not cast Python code string to a C string!"
-            )),
+            ),
         }
     }
 
     fn ostring_to_cstring(data: &OsStr) -> RUMResult<CString> {
         let data_str = match data.to_str() {
             Some(s) => s,
-            None => return rumtk_error!("Could not cast OsStr to a str!")),
+            None => return rumtk_error!("Could not cast OsStr to a str!"),
         };
         match CString::new(data_str) {
             Ok(code) => Ok(code),
             Err(e) => rumtk_error!(
                 "Could not cast Python code string to a C string because {:#?}!",
                 e
-            )),
+            ),
         }
     }
 
@@ -69,7 +70,7 @@ pub mod python_utils {
             Err(e) => rumtk_error!(
                 "Failed to convert arguments from PyList to PyTuple! Reason: {:?}",
                 e
-            )),
+            ),
         }
     }
 
@@ -100,12 +101,10 @@ pub mod python_utils {
     {
         match PyList::new(py, args.clone()) {
             Ok(py_args) => Ok(py_args.into()),
-            Err(e) => Err(
-                rumtk_format!(
-                    "Failed to convert arguments into a Python Object for transfer to Interpreter! Arguments: {:?} Reason: {:?}",
-                    &args,
-                    e.to_string()
-                )
+            Err(e) => rumtk_error!(
+                "Failed to convert arguments into a Python Object for transfer to Interpreter! Arguments: {:?} Reason: {:?}",
+                &args,
+                e.to_string()
             )
         }
     }
@@ -176,12 +175,10 @@ pub mod python_utils {
     {
         match py_args.bind(py).append((*arg).clone()) {
             Ok(_) => Ok(()),
-            Err(e) => Err(
-                rumtk_format!(
-                    "Failed to convert argument into a Python Object for transfer to Interpreter! Argument: {:?} Reason: {:?}",
-                    &arg,
-                    e.to_string()
-                )
+            Err(e) => rumtk_error!(
+                "Failed to convert argument into a Python Object for transfer to Interpreter! Argument: {:?} Reason: {:?}",
+                &arg,
+                e.to_string()
             )
         }
     }
@@ -204,7 +201,7 @@ pub mod python_utils {
                     return rumtk_error!(
                         "Could not extract list from Python args! Reason => {:?}",
                         e
-                    ));
+                    );
                 }
             };
             Ok(string_vector_to_rumstring_vector(&py_list))
@@ -273,7 +270,7 @@ pub mod python_utils {
             Err(e) => rumtk_error!(
                 "Could not extract vector from Python result! Reason => {:?}",
                 e
-            )),
+            ),
         }
     }
 
@@ -309,19 +306,19 @@ pub mod python_utils {
                 return rumtk_error!(
                     "Unable to read Python file {}. Is it valid?",
                     &fpath
-                ));
+                );
             }
         };
         let filename = match pypath.file_name() {
             Some(name) => ostring_to_cstring(name)?,
             None => {
-                return rumtk_error!("Invalid Python module path {}!", &fpath));
+                return rumtk_error!("Invalid Python module path {}!", &fpath);
             }
         };
         let modname = match pypath.file_stem() {
             Some(name) => ostring_to_cstring(name)?,
             None => {
-                return rumtk_error!("Invalid Python module path {}!", &fpath));
+                return rumtk_error!("Invalid Python module path {}!", &fpath);
             }
         };
         let pymod = match PyModule::from_code(py, pycode.as_c_str(), &filename, &modname) {
@@ -331,7 +328,7 @@ pub mod python_utils {
                     "Failed to load Python module {} because of {:#?}!",
                     &fpath,
                     e
-                ));
+                );
             }
         };
         Ok(pymod.into())
@@ -414,7 +411,7 @@ pub mod python_utils {
                         "No function named {} found in module! Error: {:#?}",
                         &func_name,
                         e
-                    ));
+                    );
                 }
             };
             match pyfunc.call1(py, py_list_to_tuple(py, args)?) {
@@ -423,7 +420,7 @@ pub mod python_utils {
                     "An error occurred executing Python function {}. Error: {}",
                     &func_name,
                     e
-                )),
+                ),
             }
         } else {
             Ok(py_new_args(py).into_any())

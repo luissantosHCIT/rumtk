@@ -20,10 +20,11 @@
  */
 
 /* Responses */
+use crate::rumtk_core::strings::RUMString;
 use axum::body::Body;
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Redirect, Response};
-use crate::rumtk_core::strings::RUMString;
+use rumtk_core::base::RUMResult;
 
 pub type HTMLResponse = Response<Body>;
 
@@ -51,8 +52,8 @@ pub enum RUMWebResponse {
     None,
 }
 
-pub type ComponentResult<T> = Result<T, RUMString>;
-pub type HTMLResult = Result<RUMWebResponse, RUMString>;
+pub type ComponentResult<T> = RUMResult<T>;
+pub type HTMLResult = RUMResult<RUMWebResponse>;
 
 /* Implementations */
 impl RUMWebResponse {
