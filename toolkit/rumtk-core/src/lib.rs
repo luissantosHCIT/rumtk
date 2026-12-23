@@ -20,17 +20,11 @@
 
 //#![feature(unboxed_closures)]
 //#![feature(inherent_associated_types)]
-#![feature(type_alias_impl_trait)]
 #![feature(unboxed_closures)]
-#![feature(buf_read_has_data_left)]
-#![feature(mapped_lock_guards)]
 #![feature(str_as_str)]
 #![feature(const_trait_impl)]
 #![feature(const_cmp)]
-#![feature(macro_metavar_expr)]
 #![feature(const_default)]
-#![feature(portable_simd)]
-#![feature(write_all_vectored)]
 
 pub mod cache;
 pub mod cli;
