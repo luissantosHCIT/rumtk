@@ -30,7 +30,7 @@ where
 {
     match from_str(input) {
         Ok(value) => Ok(value),
-        Err(e) => Err(rumtk_format!(
+        Err(e) => rumtk_error!(
             "Failed to deserialize object because of {}",
             e
         )),
@@ -44,7 +44,7 @@ where
 {
     match to_string(input) {
         Ok(value) => Ok(value),
-        Err(e) => Err(rumtk_format!("Failed to serialize object because of {}", e)),
+        Err(e) => rumtk_error!("Failed to serialize object because of {}",e),
     }
 }
 

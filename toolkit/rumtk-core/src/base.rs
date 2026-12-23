@@ -92,7 +92,7 @@ where
 pub fn clamp_index(given_indx: &isize, max_size: &isize) -> RUMResult<usize> {
     let neg_max_indx = *max_size * -1;
     if *given_indx == 0 {
-        return Err(rumtk_format!(
+        return rumtk_error!(
             "Index {} is invalid! Use 1-indexed values if using positive indices.",
             given_indx
         ));
@@ -106,7 +106,7 @@ pub fn clamp_index(given_indx: &isize, max_size: &isize) -> RUMResult<usize> {
         return Ok(*given_indx as usize);
     }
 
-    Err(rumtk_format!(
+    rumtk_error!(
         "Index {} is outside {} < x < {} boundary!",
         given_indx,
         neg_max_indx,

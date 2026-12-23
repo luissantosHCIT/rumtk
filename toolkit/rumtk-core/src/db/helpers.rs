@@ -28,6 +28,6 @@ pub async fn connect(config: &SQLConnectionOptions) -> RUMResult<SQLPool>
             let connection = sqlite::connect(config).await?;
             Ok(SQLPool::SQLite(connection))
         },
-        _ => Err(rumtk_format!("Unsupported database type: {:?}", config))
+        _ => rumtk_error!("Unsupported database type: {:?}", config))
     }
 }

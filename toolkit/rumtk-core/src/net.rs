@@ -75,7 +75,7 @@ pub mod tcp {
                     socket,
                     disconnected: false,
                 }),
-                Err(e) => Err(rumtk_format!(
+                Err(e) => rumtk_error!(
                     "Unable to connect to {} because {}",
                     &addr.as_str(),
                     &e
@@ -99,7 +99,7 @@ pub mod tcp {
         ///
         pub async fn send(&mut self, msg: &RUMNetMessage) -> RUMResult<()> {
             if self.is_disconnected() {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "{} disconnected!",
                     &self.socket.peer_addr().unwrap().to_string()
                 ));
@@ -109,7 +109,7 @@ pub mod tcp {
                 Ok(_) => Ok(()),
                 Err(e) => {
                     self.disconnect();
-                    Err(rumtk_format!(
+                    rumtk_error!(
                         "Unable to send message to {} because {}",
                         &self.socket.local_addr().unwrap().to_string(),
                         &e
@@ -126,7 +126,7 @@ pub mod tcp {
             let mut msg = RUMNetMessage::new();
 
             if self.is_disconnected() {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "{} disconnected!",
                     &self.socket.peer_addr().unwrap().to_string()
                 ));
@@ -149,7 +149,7 @@ pub mod tcp {
                 Ok(n) => match n {
                     0 => {
                         self.disconnect();
-                        Err(rumtk_format!(
+                        rumtk_error!(
                             "Received 0 bytes from {}! It might have disconnected!",
                             &self.socket.peer_addr().unwrap().to_string()
                         ))
@@ -162,7 +162,7 @@ pub mod tcp {
                 }
                 Err(e) => {
                     self.disconnect();
-                    Err(rumtk_format!(
+                    rumtk_error!(
                         "Error receiving message from {} because {}",
                         &self.socket.peer_addr().unwrap().to_string(),
                         &e
@@ -262,7 +262,7 @@ pub mod tcp {
                     listener
                 }
                 Err(e) => {
-                    return Err(rumtk_format!(
+                    return rumtk_error!(
                         "Unable to bind to {} because {}",
                         &address.as_str(),
                         &e
@@ -305,7 +305,7 @@ pub mod tcp {
                     let client = RUMClient::accept(socket).await?;
                     let client_id = match client.get_address(false).await {
                         Some(client_id) => client_id,
-                        None => return Err(rumtk_format!("Accepted client returned no peer address. This should not be happening!"))
+                        None => return rumtk_error!("Accepted client returned no peer address. This should not be happening!"))
                     };
                     clients
                         .write()
@@ -313,7 +313,7 @@ pub mod tcp {
                         .insert(client_id, RUMNetClient::new(AsyncRwLock::new(client)));
                     Ok(())
                 }
-                Err(e) => Err(rumtk_format!(
+                Err(e) => rumtk_error!(
                     "Error accepting incoming client! Error: {}",
                     e
                 )),
@@ -352,7 +352,7 @@ pub mod tcp {
                 }
             }
 
-            Err(rumtk_format!(
+            rumtk_error!(
                 "Failed to send message after reaching retry limit of {}s because => {}",
                 NET_RETRIES as f32 * NET_SLEEP_TIMEOUT,
                 err
@@ -366,7 +366,7 @@ pub mod tcp {
         pub async fn get_client(&self, client: &RUMString) -> RUMResult<RUMNetClient> {
             match self.clients.read().await.get(client) {
                 Some(client) => Ok(client.clone()),
-                _ => Err(rumtk_format!("Client {} not found!", client)),
+                _ => rumtk_error!("Client {} not found!", client)),
             }
         }
 
@@ -491,7 +491,7 @@ pub mod tcp {
             let (ip, port) = match lock_future.get(0) {
                 Some((ip, port)) => (ip, port),
                 None => {
-                    return Err(rumtk_format!(
+                    return rumtk_error!(
                         "No IP address or port provided for connection!"
                     ))
                 }
@@ -569,7 +569,7 @@ pub mod tcp {
             let task = rumtk_create_task!(RUMServerHandle::send_helper, args);
             match rumtk_resolve_task!(task) {
                 Ok(_) => Ok(()),
-                Err(e) => Err(rumtk_format!("Failed to gc client because => {}", e)),
+                Err(e) => rumtk_error!("Failed to gc client because => {}",e),
             }
         }
 
@@ -638,7 +638,7 @@ pub mod tcp {
             let (ip, port) = match locked_args.get(0) {
                 Some((ip, port)) => (ip, port),
                 None => {
-                    return Err(rumtk_format!(
+                    return rumtk_error!(
                         "No IP address or port provided for connection!"
                     ))
                 }

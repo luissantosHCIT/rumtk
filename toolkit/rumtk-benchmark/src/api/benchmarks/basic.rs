@@ -32,11 +32,11 @@ use rumtk_web::{APIPath, FormData, HTMLResult, RUMWebData, SharedAppState};
 async fn basic_processor(form: FormData, state: SharedAppState) -> JobResult {
     let choice = match form.form.get("basic_choice"){
         Some(choice) => choice,
-        None => return Err(rumtk_format!("Form is missing the target program choice! => {:#?}", form)),
+        None => return rumtk_error!("Form is missing the target program choice! => {:#?}", form)),
     };
     let template = match form.form.get("basic_template"){
         Some(template) => template,
-        None => return Err(rumtk_format!("Form is missing the template choice! => {:#?}", form)),
+        None => return rumtk_error!("Form is missing the template choice! => {:#?}", form)),
     };
 
     let mut temp_data = generate_temp_dir()?;

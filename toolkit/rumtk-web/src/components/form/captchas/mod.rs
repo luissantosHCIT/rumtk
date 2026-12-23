@@ -56,6 +56,6 @@ pub fn captcha<'a>(widget_id: &str, state: SharedAppState) -> ComponentResult<Fo
                 captcha: rendered_captcha.to_string()
             }.to_form_node())
         }
-        _ => Err(rumtk_format!("Captcha <{captcha_type}> not implemented!")),
+        _ => rumtk_error!("Captcha <{captcha_type}> not implemented!")),
     }
 }

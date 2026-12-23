@@ -119,7 +119,7 @@ pub async fn compile_form_data(form: &mut RouterForm) -> FormResult {
                     let data = match field.bytes().await {
                         Ok(bytes) => bytes,
                         Err(e) => {
-                            return Err(rumtk_format!("Field data transfer failed because {}!", e))
+                            return rumtk_error!("Field data transfer failed because {}!",e)
                         }
                     };
 

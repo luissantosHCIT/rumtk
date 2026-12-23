@@ -34,7 +34,7 @@ pub type APICacheItem = APIFunction;
 static mut API_CACHE: APICache = new_cache();
 const DEFAULT_API_HANDLER: APIFunction =
     |path: APIPath, params: RUMWebData, form: FormData, state: SharedAppState| -> HTMLResult {
-        Err(rumtk_format!(
+        rumtk_error!(
             "No handler registered for API endpoint => {}",
             path
         ))

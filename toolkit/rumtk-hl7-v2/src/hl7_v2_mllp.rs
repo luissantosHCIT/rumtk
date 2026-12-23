@@ -288,7 +288,7 @@ pub mod mllp_v2 {
             return Ok(message.clone());
         }
         if message.len() < 3 {
-            return Err(rumtk_format!(
+            return rumtk_error!(
                 "Message is empty and malformed! Got: {:?}",
                 message
             ));
@@ -296,7 +296,7 @@ pub mod mllp_v2 {
         let start_index = match message.iter().position(|&c| c == SB) {
             Some(i) => i + 1,
             None => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "Message is malformed! No Start Block character found!"
                 ))
             }
@@ -304,7 +304,7 @@ pub mod mllp_v2 {
         let end_index = match message.iter().position(|&c| c == EB) {
             Some(i) => i,
             None => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "Message is malformed! No End Block character found!"
                 ))
             }
@@ -517,7 +517,7 @@ pub mod mllp_v2 {
                     }
                 }
             }
-            Err(rumtk_format!(
+            rumtk_error!(
                 "Attempted to send message to {} {} times, but they all failed! Last error \
                 message => {}",
                 &endpoint,
@@ -548,7 +548,7 @@ pub mod mllp_v2 {
                         }
 
                         if is_nack(&response) {
-                            return Err(rumtk_format!(
+                            return rumtk_error!(
                                 "Endpoint {} responded with a negative acknowledgement. That means they failed to parse or store our message!",
                                 &endpoint
                             ));
@@ -558,7 +558,7 @@ pub mod mllp_v2 {
                 };
                 rumtk_async_sleep!(TIMEOUT_STEP_SOURCE).await;
             }
-            Err(rumtk_format!(
+            rumtk_error!(
                 "Timeout reached attempting to send message to {}!",
                 &endpoint
             ))
@@ -656,7 +656,7 @@ pub mod mllp_v2 {
                 }
                 rumtk_async_sleep!(TIMEOUT_STEP_DESTINATION).await
             }
-            Err(rumtk_format!("Timeout reached while awaiting for message!"))
+            rumtk_error!("Timeout reached while awaiting for message!"))
         }
 
         ///
@@ -820,7 +820,7 @@ pub mod mllp_v2 {
                     let owned_mllp = mllp.lock().await;
                     match owned_mllp.get_address_info().await {
                         Some(val) => Ok(val),
-                        None => Err(rumtk_format!(
+                        None => rumtk_error!(
                             "Expected IP:Port address string but found nothing!"
                         )),
                     }
@@ -867,7 +867,7 @@ pub mod mllp_v2_helpers {
         let address_str = block_on_task(async move {
             match mllp.lock().await.get_address_info().await {
                 Some(ip) => Ok(ip),
-                None => Err(rumtk_format!(
+                None => rumtk_error!(
                     "MLLP instance is missing an IP address. This is not expected!!!"
                 )),
             }

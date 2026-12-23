@@ -217,7 +217,7 @@ macro_rules! rumtk_sql_connect {
 
         match result {
             Ok(pool) => Ok(pool),
-            Err(err) => Err(rumtk_format!("Error creating connection pool! => {}", err)),
+            Err(err) => rumtk_error!("Error creating connection pool! => {}", err)),
         }
     }};
 }

@@ -34,7 +34,7 @@ async fn consume_response(response: Response) -> RUMResult<RUMWebClientResponse>
     let response = response.bytes().await;
     match response {
         Ok(text) => Ok((response_code, RUMBuffer::from(text.as_ref()))),
-        Err(e) => Err(rumtk_format!("No response from {} because {}", url, e)),
+        Err(e) => rumtk_error!("No response from {} because {}", url,e),
     }
 }
 
@@ -43,7 +43,7 @@ pub async fn rumtk_web_get(url: String) -> RUMResult<RUMWebClientResponse> {
     let client = Client::new();
     let response = match client.get(&url).send().await {
         Ok(r) => r,
-        Err(e) => return Err(rumtk_format!("Get request failed for {} because {}", &url, e)),
+        Err(e) => return rumtk_error!("Get request failed for {} because {}", &url,e),
     };
     consume_response(response).await
 }
@@ -58,7 +58,7 @@ pub async fn rumtk_web_post<T: RUMSerJson + Sync + Send + 'static>(url: String, 
     let client = Client::new();
     let response = match client.post(&url).json(&data).send().await {
         Ok(r) => r,
-        Err(e) => return Err(rumtk_format!("Post request failed for {} because {}", &url, e)),
+        Err(e) => return rumtk_error!("Post request failed for {} because {}", &url,e),
     };
     consume_response(response).await
 }

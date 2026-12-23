@@ -73,7 +73,7 @@ pub async fn default_api_matcher(
     let form_data = compile_form_data(&mut form).await?;
     let api_endpoint = match rumtk_web_get_api_endpoint!(&path) {
         Some(endpoint) => endpoint,
-        None => return Err(rumtk_format!("Requested endpoint is not registered!"))
+        None => return rumtk_error!("Requested endpoint is not registered!"))
     };
     api_endpoint(path, params, form_data, state)
 }

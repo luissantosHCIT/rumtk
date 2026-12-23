@@ -276,7 +276,7 @@ pub mod v2_parser {
             let component_indx = clamp_index(&indx, &(self.cs.len() as isize))? - 1;
             match self.cs.get(component_indx) {
                 Some(component) => Ok(component),
-                None => Err(rumtk_format!("Component at index {} not found!", indx)),
+                None => rumtk_error!("Component at index {} not found!", indx)),
             }
         }
 
@@ -284,7 +284,7 @@ pub mod v2_parser {
             let component_indx = clamp_index(&indx, &(self.cs.len() as isize))? - 1;
             match self.cs.get_mut(component_indx) {
                 Some(component) => Ok(component),
-                None => Err(rumtk_format!("Component at index {} not found!", indx)),
+                None => rumtk_error!("Component at index {} not found!", indx)),
             }
         }
 
@@ -370,7 +370,7 @@ pub mod v2_parser {
 
             let segment_id_field = match raw_fields.next() {
                 Some(raw_field) => raw_field,
-                None => return Err(rumtk_format!("Failed to get first field in segment! The segment is empty? => {:?}", &raw_segment)),
+                None => return rumtk_error!("Failed to get first field in segment! The segment is empty? => {:?}", &raw_segment)),
             };
             let segment_id = V2_SEGMENT_IDS(&segment_id_field);
 
@@ -446,7 +446,7 @@ pub mod v2_parser {
                     Some(field) => Ok(field),
                     None => unsafe { Ok(&*EMPTY_FIELDGROUP) }
                 },
-                None => Err(rumtk_format!("Field number {} not found!", indx)),
+                None => rumtk_error!("Field number {} not found!", indx)),
             }
         }
 
@@ -454,7 +454,7 @@ pub mod v2_parser {
             let field_indx = clamp_index(&indx, &(self.f.len() as isize))? - 1;
             let field = match self.f.get_mut(field_indx) {
                 Some(field) => field,
-                None => return Err(rumtk_format!("Field number {} not found!", indx)),
+                None => return rumtk_error!("Field number {} not found!", indx)),
             };
             match field {
                 Some(ref mut field) => Ok(self.f[field_indx].as_mut().unwrap()),
@@ -610,7 +610,7 @@ pub mod v2_parser {
             let subsegment_indx = sub_segment - 1;
             match segment_group.get(subsegment_indx) {
                 Some(segment) => Ok(segment),
-                None => Err(rumtk_format!(
+                None => rumtk_error!(
                     "Subsegment {} was not found in segment group {}!",
                     subsegment_indx,
                     segment_id
@@ -627,7 +627,7 @@ pub mod v2_parser {
             let subsegment_indx = sub_segment - 1;
             match segment_group.get_mut(subsegment_indx) {
                 Some(segment) => Ok(segment),
-                None => Err(rumtk_format!(
+                None => rumtk_error!(
                     "Subsegment {} was not found in segment group {}!",
                     subsegment_indx,
                     segment_id
@@ -640,7 +640,7 @@ pub mod v2_parser {
             let indx = segment_id as usize;
             match self.sg[indx].as_ref() {
                 Some(segment_group) => Ok(segment_group),
-                None => Err(rumtk_format!(
+                None => rumtk_error!(
                     "Segment id {} not found in message!",
                     indx
                 )),
@@ -652,7 +652,7 @@ pub mod v2_parser {
             let indx = segment_id as usize;
             match self.sg[indx].as_mut() {
                 Some(segment_group) => Ok(segment_group),
-                None => Err(rumtk_format!(
+                None => rumtk_error!(
                     "Segment id {} not found in message!",
                     indx
                 )),
@@ -665,7 +665,7 @@ pub mod v2_parser {
             let field_group = segment.get(index.field as isize)?;
             let field = match field_group.get((index.field_group - 1) as usize) {
                 Some(field) => field,
-                None => return Err(rumtk_format!("Subfield provided is not 1 indexed or out of bounds. Did you give us a 0 when you meant 1? Got {}!", index.field_group))
+                None => return rumtk_error!("Subfield provided is not 1 indexed or out of bounds. Did you give us a 0 when you meant 1? Got {}!", index.field_group))
             };
             let component = field.get(index.component as isize);
             component
@@ -679,7 +679,7 @@ pub mod v2_parser {
             let segment = self.get_mut(index.segment, index.segment_group as usize)?;
             let mut field = match segment.get_mut(index.field as isize)?.get_mut((index.field_group - 1) as usize) {
                 Some(field) => field,
-                None => return Err(rumtk_format!("Subfield provided is not 1 indexed or out of bounds. Did you give us a 0 when you meant 1? Got {}!", index.field_group))
+                None => return rumtk_error!("Subfield provided is not 1 indexed or out of bounds. Did you give us a 0 when you meant 1? Got {}!", index.field_group))
             };
             field.get_mut(index.component as isize)
         }

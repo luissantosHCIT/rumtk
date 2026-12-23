@@ -29,6 +29,6 @@ pub fn form_element(element: &str, data: &str, props: InputProps, css_class: &st
     match element {
         ELEMENT_INPUT | ELEMENT_LABEL | ELEMENT_TEXTAREA => input_element(element, data, props, css_class),
         ELEMENT_SELECT => select_element(element, data, props, css_class),
-        _ => Err(rumtk_format!("Element of type {} not supported!", element))
+        _ => rumtk_error!("Element of type {} not supported!", element))
     }
 }

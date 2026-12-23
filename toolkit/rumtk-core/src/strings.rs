@@ -27,6 +27,7 @@ pub use rumtk_arena::mem::traits::*;
 use std::cmp::min;
 pub use std::primitive::str;
 use unicode_segmentation::UnicodeSegmentation;
+use rumtk_arena::rumtk_error;
 /**************************** Constants**************************************/
 const ESCAPED_STRING_WINDOW: usize = 6;
 const ASCII_ESCAPE_CHAR: char = '\\';
@@ -262,7 +263,7 @@ impl RUMArrayConversions for Vec<u8> {
     fn to_string(&self) -> RUMResult<RUMString> {
         match RUMString::from_utf8(self.to_owned()) {
             Ok(s) => Ok(s),
-            Err(e) => Err(rumtk_format!("Failure to parse incoming UTF-8 string: {}", e))
+            Err(e) => rumtk_error!("Failure to parse incoming UTF-8 string: {}",e)
         }
     }
 }
@@ -272,7 +273,7 @@ impl RUMArrayConversions for &[u8] {
     fn to_string(&self) -> RUMResult<RUMString> {
         match RUMString::from_utf8(self.to_vec()) {
             Ok(s) => Ok(s),
-            Err(e) => Err(rumtk_format!("Failure to parse incoming UTF-8 string: {}", e))
+            Err(e) => rumtk_error!("Failure to parse incoming UTF-8 string: {}",e)
         }
     }
 }
@@ -446,7 +447,7 @@ pub fn unescape(escaped_str: &str) -> Result<Vec<u8>, RUMString> {
                 bytes.push(hex_to_byte(&lower_case[4..6])?);
             }
             _ => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "Unknown multibyte sequence. Cannot decode {}",
                     lower_case
                 ))
@@ -480,7 +481,7 @@ fn unescape_control(escaped_str: &str) -> Result<char, RUMString> {
         "\\v" => Ok('\x0B'),
         "\\a" => Ok('\x07'),
         // Control sequences by
-        _ => Err(rumtk_format!(
+        _ => rumtk_error!(
             "Unknown escape sequence? Sequence: {}!",
             escaped_str
         )),
@@ -507,7 +508,7 @@ fn unescape_control_byte(escaped_str: &str) -> Result<u8, RUMString> {
         "\\v" => Ok(11),  // Vertical Tab/Line Tabulation
         "\\a" => Ok(7),   // Alert bell
         // Control sequences by hex
-        //Err(rumtk_format!("Unknown escape sequence? Sequence: {}!", escaped_str))
+        //rumtk_error!("Unknown escape sequence? Sequence: {}!", escaped_str))
         _ => hex_to_byte(escaped_str),
     }
 }
@@ -518,7 +519,7 @@ fn unescape_control_byte(escaped_str: &str) -> Result<u8, RUMString> {
 fn hex_to_number(hex_str: &str) -> Result<u32, RUMString> {
     match u32::from_str_radix(&hex_str, 16) {
         Ok(result) => Ok(result),
-        Err(val) => Err(rumtk_format!(
+        Err(val) => rumtk_error!(
             "Failed to parse string with error {}! Input string {} \
         is not hex string!",
             val,
@@ -533,7 +534,7 @@ fn hex_to_number(hex_str: &str) -> Result<u32, RUMString> {
 fn hex_to_byte(hex_str: &str) -> Result<u8, RUMString> {
     match u8::from_str_radix(&hex_str, 16) {
         Ok(result) => Ok(result),
-        Err(val) => Err(rumtk_format!(
+        Err(val) => rumtk_error!(
             "Failed to parse string with error {}! Input string {} \
         is not hex string!",
             val,
@@ -548,7 +549,7 @@ fn hex_to_byte(hex_str: &str) -> Result<u8, RUMString> {
 fn octal_to_number(hoctal_str: &str) -> Result<u32, RUMString> {
     match u32::from_str_radix(&hoctal_str, 8) {
         Ok(result) => Ok(result),
-        Err(val) => Err(rumtk_format!(
+        Err(val) => rumtk_error!(
             "Failed to parse string with error {}! Input string {} \
         is not an octal string!",
             val,
@@ -563,7 +564,7 @@ fn octal_to_number(hoctal_str: &str) -> Result<u32, RUMString> {
 fn octal_to_byte(hoctal_str: &str) -> Result<u8, RUMString> {
     match u8::from_str_radix(&hoctal_str, 8) {
         Ok(result) => Ok(result),
-        Err(val) => Err(rumtk_format!(
+        Err(val) => rumtk_error!(
             "Failed to parse string with error {}! Input string {} \
         is not an octal string!",
             val,
@@ -578,7 +579,7 @@ fn octal_to_byte(hoctal_str: &str) -> Result<u8, RUMString> {
 fn number_to_char(num: &u32) -> Result<RUMString, RUMString> {
     match char::from_u32(*num) {
         Some(result) => Ok(result.to_string()),
-        None => Err(rumtk_format!(
+        None => rumtk_error!(
             "Failed to cast number to character! Number {}",
             num
         )),
@@ -753,7 +754,7 @@ pub fn string_to_b64(data: &str) -> String {
 pub fn b64_to_string(data: &String) -> RUMResult<RUMVec<u8>> {
     match BASE64_STANDARD.decode(data) {
         Ok(result) => Ok(result),
-        Err(e) => Err(rumtk_format!("Failed to decode base64 string: {}", e)),
+        Err(e) => rumtk_error!("Failed to decode base64 string: {}",e),
     }
 }
 

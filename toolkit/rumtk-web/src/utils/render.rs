@@ -129,7 +129,7 @@ pub fn rumtk_web_render<T: RUMWebTemplate>(template: T, url: RUMWebRedirect) -> 
         }
         Err(e) => {
             let tn = std::any::type_name::<T>();
-            Err(rumtk_format!("Template {tn} render failed: {e:?}"))
+            rumtk_error!("Template {tn} render failed: {e:?}"))
         }
     }
 }

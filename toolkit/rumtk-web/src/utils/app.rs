@@ -58,7 +58,7 @@ where
     println!("binding IP {}", listening_ip.as_str());
     let listener = match RUMTcpListener::bind(listening_ip.as_str()).await {
         Ok(listener) => listener,
-        Err(err) => return Err(rumtk_format!("There was an issue biding the listener. {}", err)),
+        Err(err) => return rumtk_error!("There was an issue biding the listener. {}", err)),
     };
     println!("listening on {}", listener.local_addr().unwrap());
 
@@ -106,7 +106,7 @@ where
                 match axum::serve(listener, app).await
                 {
                     Ok(()) => Ok(()),
-                    Err(e) => Err(rumtk_format!("There was an issue with the server: {}", e))
+                    Err(e) => rumtk_error!("There was an issue with the server: {}",e)
                 }
             };
             let axum_app_handle = rumtk_spawn_task!(axum_app());
@@ -114,14 +114,14 @@ where
             match ctx.logic {
                 Some(logic) => match logic.await {
                     Ok(()) => (),
-                    Err(e) => return Err(rumtk_format!("There was an issue with the custom app logic: {}", e))
+                    Err(e) => return rumtk_error!("There was an issue with the custom app logic: {}",e)
                 },
                 None => (),
             };
 
             match axum_app_handle.await {
                 Ok(r) => r,
-                Err(e) => Err(rumtk_format!("There was an issue running the server: {}", e))
+                Err(e) => rumtk_error!("There was an issue running the server: {}",e)
             }
         },
         false => Ok(()),
@@ -901,7 +901,7 @@ macro_rules! rumtk_web_register_app_context {
 ///     }
 ///
 ///     fn my_api_handler(path: APIPath, params: RUMWebData, form: FormData, state: SharedAppState) -> HTMLResult {
-///         Err(rumtk_format!(
+///         rumtk_error!(
 ///             "No handler registered for API endpoint => {}",
 ///             path
 ///         ))

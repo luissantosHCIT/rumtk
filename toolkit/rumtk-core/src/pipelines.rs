@@ -143,7 +143,7 @@ pub mod pipeline_functions {
                 println!("Spawned process {} => {} with args {:?}", process.id(), cmd.get_program().to_str().unwrap_or("program name missing"), cmd.get_args());
                 Ok(process)
             },
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Failed to spawn process {:?} because => {}",
                 cmd.get_program(),
                 e
@@ -190,7 +190,7 @@ pub mod pipeline_functions {
         let process_stdout = Stdio::from(match process.stdout.take() {
             Some(stdout) => stdout,
             None => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "No stdout handle found for process {}.",
                     process.id()
                 ));
@@ -238,7 +238,7 @@ pub mod pipeline_functions {
     pub fn pipeline_get_stdout(mut process: RUMPipelineProcess) -> RUMResult<RUMBuffer> {
         match process.wait_with_output() {
             Ok(stdout) => Ok(RUMBuffer::from(stdout.stdout.clone())),
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Issue reading last process output because => {}",
                 e
             )),
@@ -309,7 +309,7 @@ pub mod pipeline_functions {
                 Some(ref mut stdin) => match stdin.write_all(data.as_slice()) {
                     Ok(_) => {}
                     Err(e) => {
-                        return Err(rumtk_format!(
+                        return rumtk_error!(
                             "Failed to pipe data to stdin of process {} because => {}",
                             process.id(),
                             e

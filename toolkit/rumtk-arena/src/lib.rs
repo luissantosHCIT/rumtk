@@ -6,7 +6,6 @@
 #![feature(box_vec_non_null)]
 extern crate alloc;
 extern crate core;
-extern crate core;
 
 pub mod arena;
 pub mod buffers;

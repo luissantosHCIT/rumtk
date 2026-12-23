@@ -26,7 +26,7 @@ use std::str::FromStr;
 pub async fn connect(config: &SQLConnectionOptions) -> RUMResult<SqlitePool> {
     let mut options = match SqliteConnectOptions::from_str(&config.uri()) {
         Ok(options) => options,
-        Err(err) => return Err(rumtk_format!("Failed to parse the connection URI => {}", err)),
+        Err(err) => return rumtk_error!("Failed to parse the connection URI => {}", err)),
     };
 
     // Config DB connection with WAL journal mode and create if file is missing
@@ -38,7 +38,7 @@ pub async fn connect(config: &SQLConnectionOptions) -> RUMResult<SqlitePool> {
         .connect_with(options)
         .await {
         Ok(pool) => Ok(pool),
-        Err(err) => Err(rumtk_format!("Failed to initialize the SQLite connection => {}", err)),
+        Err(err) => rumtk_error!("Failed to initialize the SQLite connection => {}", err)),
     }
 }
 

@@ -43,7 +43,7 @@ pub mod python_utils {
     fn string_to_cstring(data: &str) -> RUMResult<CString> {
         match CString::new(data) {
             Ok(code) => Ok(code),
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Could not cast Python code string to a C string!"
             )),
         }
@@ -52,11 +52,11 @@ pub mod python_utils {
     fn ostring_to_cstring(data: &OsStr) -> RUMResult<CString> {
         let data_str = match data.to_str() {
             Some(s) => s,
-            None => return Err(rumtk_format!("Could not cast OsStr to a str!")),
+            None => return rumtk_error!("Could not cast OsStr to a str!")),
         };
         match CString::new(data_str) {
             Ok(code) => Ok(code),
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Could not cast Python code string to a C string because {:#?}!",
                 e
             )),
@@ -66,7 +66,7 @@ pub mod python_utils {
     pub fn py_list_to_tuple(py: RUMPython, py_list: &RUMPyList) -> RUMResult<RUMPyTuple> {
         match PyTuple::new(py, py_list.bind(py).iter()) {
             Ok(py_args) => Ok(py_args.into()),
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Failed to convert arguments from PyList to PyTuple! Reason: {:?}",
                 e
             )),
@@ -201,7 +201,7 @@ pub mod python_utils {
             let py_list: Vec<String> = match pyargs.extract(py) {
                 Ok(list) => list,
                 Err(e) => {
-                    return Err(rumtk_format!(
+                    return rumtk_error!(
                         "Could not extract list from Python args! Reason => {:?}",
                         e
                     ));
@@ -270,7 +270,7 @@ pub mod python_utils {
                 let val = r;
                 Ok(val)
             }
-            Err(e) => Err(rumtk_format!(
+            Err(e) => rumtk_error!(
                 "Could not extract vector from Python result! Reason => {:?}",
                 e
             )),
@@ -306,7 +306,7 @@ pub mod python_utils {
         let pycode = match read_to_string(fpath) {
             Ok(code) => string_to_cstring(&code)?,
             Err(e) => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "Unable to read Python file {}. Is it valid?",
                     &fpath
                 ));
@@ -315,19 +315,19 @@ pub mod python_utils {
         let filename = match pypath.file_name() {
             Some(name) => ostring_to_cstring(name)?,
             None => {
-                return Err(rumtk_format!("Invalid Python module path {}!", &fpath));
+                return rumtk_error!("Invalid Python module path {}!", &fpath));
             }
         };
         let modname = match pypath.file_stem() {
             Some(name) => ostring_to_cstring(name)?,
             None => {
-                return Err(rumtk_format!("Invalid Python module path {}!", &fpath));
+                return rumtk_error!("Invalid Python module path {}!", &fpath));
             }
         };
         let pymod = match PyModule::from_code(py, pycode.as_c_str(), &filename, &modname) {
             Ok(pymod) => pymod,
             Err(e) => {
-                return Err(rumtk_format!(
+                return rumtk_error!(
                     "Failed to load Python module {} because of {:#?}!",
                     &fpath,
                     e
@@ -410,7 +410,7 @@ pub mod python_utils {
             let pyfunc: RUMPyFunction = match pymod.getattr(py, func_name) {
                 Ok(f) => f,
                 Err(e) => {
-                    return Err(rumtk_format!(
+                    return rumtk_error!(
                         "No function named {} found in module! Error: {:#?}",
                         &func_name,
                         e
@@ -419,7 +419,7 @@ pub mod python_utils {
             };
             match pyfunc.call1(py, py_list_to_tuple(py, args)?) {
                 Ok(r) => Ok(r),
-                Err(e) => Err(rumtk_format!(
+                Err(e) => rumtk_error!(
                     "An error occurred executing Python function {}. Error: {}",
                     &func_name,
                     e

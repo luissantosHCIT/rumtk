@@ -43,7 +43,7 @@ pub type CapturedList<'a> = RUMVec<&'a str>;
 pub fn compile_regex(expr: &str) -> RUMResult<RUMRegex> {
     match Regex::new(expr) {
         Ok(regex) => Ok(regex),
-        Err(e) => Err(rumtk_format!("Invalid regex => {}", e))
+        Err(e) => rumtk_error!("Invalid regex => {}",e)
     }
 }
 

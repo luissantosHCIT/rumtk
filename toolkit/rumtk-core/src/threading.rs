@@ -333,7 +333,7 @@ pub mod threading_manager {
 
             let task = match self.tasks.write().unwrap().remove(task_id) {
                 Some(task) => task.clone(),
-                None => return Err(rumtk_format!("No task with id {}", task_id)),
+                None => return rumtk_error!("No task with id {}", task_id)),
             };
 
             Ok(task.result)
@@ -363,7 +363,7 @@ pub mod threading_manager {
 
             let task = match self.tasks.write().unwrap().remove(task_id) {
                 Some(task) => task.clone(),
-                None => return Err(rumtk_format!("No task with id {}", task_id)),
+                None => return rumtk_error!("No task with id {}", task_id)),
             };
 
             Ok(task.result)
@@ -976,7 +976,7 @@ pub mod threading_macros {
             use $crate::strings::rumtk_format;
             match spawn_blocking_sync_task($closure).await {
                 Ok(result) => result,
-                Err(e) => Err(rumtk_format!("Issue with blocking task => {}", e))
+                Err(e) => rumtk_error!("Issue with blocking task => {}",e)
             }
         }};
     }

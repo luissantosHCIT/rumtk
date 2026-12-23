@@ -50,7 +50,7 @@ impl TempData {
         for file in &self.test_files {
             let new_size = match fs::metadata(file.path().to_str().unwrap()) {
                 Ok(metadata) => metadata.len() as f32 / SIZE as f32,
-                Err(e) => return Err(rumtk_format!("Maybe a temp file is unexpectedly missing??? => {}", e)),
+                Err(e) => return rumtk_error!("Maybe a temp file is unexpectedly missing??? => {}",e),
             };
             sizes.push(new_size);
         }
@@ -61,7 +61,7 @@ impl TempData {
     pub fn new_test_file(&mut self) -> RUMResult<&mut NamedTempFile> {
         let temp_file = match NamedTempFile::new_in(&self.temp_dir) {
             Ok(temp_file) => temp_file,
-            Err(e) => return Err(rumtk_format!("Failed to create temporary test file because => {}", e))
+            Err(e) => return rumtk_error!("Failed to create temporary test file because => {}",e)
         };
         self.test_files.push(temp_file);
         Ok(self.test_files.last_mut().unwrap())
@@ -70,7 +70,7 @@ impl TempData {
     pub fn new_perf_file(&mut self) -> RUMResult<&mut NamedTempFile> {
         let temp_file = match NamedTempFile::new_in(&self.temp_dir) {
             Ok(temp_file) => temp_file,
-            Err(e) => return Err(rumtk_format!("Failed to create temporary perf file because => {}", e))
+            Err(e) => return rumtk_error!("Failed to create temporary perf file because => {}",e)
         };
         self.perf_files.push(temp_file);
         Ok(self.perf_files.last_mut().unwrap())
@@ -82,12 +82,12 @@ pub fn read_temp_buffer(temp_file: &mut NamedTempFile) -> RUMResult<RUMBuffer> {
 
     match temp_file.seek(SeekFrom::Start(0)) {
         Ok(_) => (),
-        Err(e) => return Err(rumtk_format!("Failed to seek to start of temp file: {}", e)),
+        Err(e) => return rumtk_error!("Failed to seek to start of temp file: {}",e),
     };
 
     match temp_file.read_to_end(&mut data) {
         Ok(s) => s,
-        Err(e) => return Err(rumtk_format!("Failed to read temp file contents => {}", e)),
+        Err(e) => return rumtk_error!("Failed to read temp file contents => {}",e),
     };
 
     Ok(RUMBuffer::from(data.as_slice()))
@@ -153,7 +153,7 @@ pub fn generate_temp_test_run_data<'a>(profile: &'a str, temp_file: &'a mut Name
 
     match temp_file.as_file().write(data.as_bytes()) {
         Ok(_) => (),
-        Err(e) => return Err(rumtk_format!("Failed to write temporary file because => {}", e))
+        Err(e) => return rumtk_error!("Failed to write temporary file because => {}",e)
     };
 
     Ok(temp_file)
@@ -194,7 +194,7 @@ pub fn generate_temp_dir() -> RUMResult<TempData> {
             test_files: vec![],
             perf_files: vec![]
         }),
-        Err(e) => Err(rumtk_format!("Failed to create temporary directory because => {}", e))
+        Err(e) => rumtk_error!("Failed to create temporary directory because => {}",e)
     }
 }
 

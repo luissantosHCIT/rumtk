@@ -41,7 +41,7 @@ pub fn generate_id(typ: RUMID_TYPE, size: usize) -> String {
 pub fn id_to_uuid(id: &str) -> RUMResult<RUMID> {
     match Uuid::parse_str(id) {
         Ok(rumid) => Ok(rumid),
-        Err(e) => Err(rumtk_format!("Issue converting id => {} to UUID!", id))
+        Err(e) => rumtk_error!("Issue converting id => {} to UUID!", id))
     }
 }
 

@@ -56,7 +56,7 @@ pub mod hl7_v2_complex_types {
         characters: &V2ParserCharacters,
     ) -> V2Type {
         if component_type.optionality.is_required() && component.len() == 0 {
-            return V2Type::Err(rumtk_format!(
+            return V2Type::rumtk_error!(
                 "Required data in seq {} is missing!",
                 component_type.seq
             ));
@@ -93,7 +93,7 @@ pub mod hl7_v2_complex_types {
                 }
             }
             V2ComponentType::Complex(complex) => match complex {
-                _ => V2Type::Err(rumtk_format!("Unknown requested type!")),
+                _ => V2Type::rumtk_error!("Unknown requested type!")),
             },
         }
     }

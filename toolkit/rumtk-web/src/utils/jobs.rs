@@ -50,7 +50,7 @@ pub fn get_manager() -> RUMResult<&'static mut JobManager> {
     unsafe {
         match TASK_MANAGER.as_mut() {
             Some(m) => Ok(m),
-            None => return Err(rumtk_format!("TaskManager is not initialized")),
+            None => return rumtk_error!("TaskManager is not initialized")),
         }
     }
 }

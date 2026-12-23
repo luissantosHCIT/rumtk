@@ -36,7 +36,7 @@ fn select_from_library(item_name: &str) -> &'static str {
 pub fn rumtk_web_js_get_item(item_name: &str) -> RUMResult<RUMString> {
     match fs::create_dir_all(DEFAULT_OUT_JS_DIR) {
         Ok(_) => (),
-        Err(e) => return Err(rumtk_format!("Failed to create JS directory: {} => because {}", DEFAULT_OUT_JS_DIR, e)),
+        Err(e) => return rumtk_error!("Failed to create JS directory: {} => because {}", DEFAULT_OUT_JS_DIR,e),
     };
     let path = path::Path::new(DEFAULT_OUT_JS_DIR)
         .join(item_name)
@@ -45,16 +45,16 @@ pub fn rumtk_web_js_get_item(item_name: &str) -> RUMResult<RUMString> {
         .to_str()
     {
         Some(path) => path.to_string(),
-        None => return Err(rumtk_format!("Could not create path to JS file {}!", item_name)),
+        None => return rumtk_error!("Could not create path to JS file {}!", item_name)),
     };
     match fs::exists(&out_path) {
         Ok(result) => match result {
             true => Ok(out_path),
             false => match fs::write(&out_path, select_from_library(item_name)) {
                 Ok(_) => Ok(out_path),
-                Err(e) => Err(rumtk_format!("Failed to write JS file: {} => because {}", out_path, e)),
+                Err(e) => rumtk_error!("Failed to write JS file: {} => because {}", out_path,e),
             },
         },
-        Err(e) => Err(rumtk_format!("Failed to generate JS file: {} => because {}", out_path, e)),
+        Err(e) => rumtk_error!("Failed to generate JS file: {} => because {}", out_path,e),
     }
 }

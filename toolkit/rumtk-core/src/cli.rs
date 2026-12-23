@@ -114,7 +114,7 @@ pub mod cli_utils {
                                 Ok(n) => {
                                     tx.send(Ok((slice.clone(), n))).unwrap();
                                 }
-                                Err(e) => tx.send(Err(rumtk_format!("Error reading from stdin because {}", e))).unwrap(),
+                                Err(e) => tx.send(rumtk_error!("Error reading from stdin because {}",e)).unwrap(),
                             }
                         }
                     })
@@ -412,7 +412,7 @@ pub mod cli_utils {
             Ok(s) => Ok(s),
             Err(e) => {
                 buf.truncate(start);
-                Err(rumtk_format!("Error reading from stdin because {}", e))
+                rumtk_error!("Error reading from stdin because {}",e)
             }
         }
     }
@@ -467,7 +467,7 @@ pub mod cli_utils {
                 },
                 Err(e) => {
                     buf.truncate(start);
-                    return Err(rumtk_format!("Error reading from stdin because {}", e));
+                    return rumtk_error!("Error reading from stdin because {}",e);
                 }
             };
         }
@@ -485,12 +485,12 @@ pub mod cli_utils {
 
         match locked.write_all(data.as_rum_slice()) {
             Ok(_) => {}
-            Err(e) => return Err(rumtk_format!("Error writing to stdout because => {}", e)),
+            Err(e) => return rumtk_error!("Error writing to stdout because => {}",e),
         };
 
         match locked.flush() {
             Ok(_) => Ok(()),
-            Err(e) => Err(rumtk_format!("Error flushing stdout because => {}", e)),
+            Err(e) => rumtk_error!("Error flushing stdout because => {}",e),
         }
     }
 

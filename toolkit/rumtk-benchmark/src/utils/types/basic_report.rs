@@ -111,7 +111,7 @@ impl TryFrom<&RUMBuffer> for BasicBenchmarkReport {
                     Some(data) => {
                         data.split("±").collect()
                     }
-                    None => return Err(rumtk_format!("Issue parsing BasicBenchmarkReport. Input => {}", s))
+                    None => return rumtk_error!("Issue parsing BasicBenchmarkReport. Input => {}", s))
                 };
 
                 let mean_time = mean_values.get(0).unwrap().trim().parse::<f32>().unwrap_or_default();
@@ -134,7 +134,7 @@ impl TryFrom<&RUMBuffer> for BasicBenchmarkReport {
                     units
                 })
             },
-            false => Err(rumtk_format!("Data is missing the key fields. You are probably missing --outout file flag in hyperfine. Got => {:?}", key_line))
+            false => rumtk_error!("Data is missing the key fields. You are probably missing --outout file flag in hyperfine. Got => {:?}", key_line))
         }
     }
 }
