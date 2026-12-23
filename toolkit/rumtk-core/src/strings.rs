@@ -24,10 +24,10 @@ use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::Encoding;
 pub use rumtk_arena::base::*;
 pub use rumtk_arena::mem::traits::*;
+use rumtk_arena::rumtk_error;
 use std::cmp::min;
 pub use std::primitive::str;
 use unicode_segmentation::UnicodeSegmentation;
-use rumtk_arena::rumtk_error;
 /**************************** Constants**************************************/
 const ESCAPED_STRING_WINDOW: usize = 6;
 const ASCII_ESCAPE_CHAR: char = '\\';
@@ -411,7 +411,7 @@ pub fn get_grapheme_collection<'a>(
 /// We can then use the bytes and attempt a decode() to figure out the string encoding and
 /// get the correct conversion to UTF-8. **Fingers crossed**
 ///
-pub fn unescape(escaped_str: &str) -> Result<Vec<u8>, RUMString> {
+pub fn unescape(escaped_str: &str) -> RUMResult<Vec<u8>> {
     let lower_case = escaped_str.to_lowercase();
     let mut bytes: Vec<u8> = Vec::with_capacity(3);
     match &lower_case[0..2] {
@@ -450,7 +450,7 @@ pub fn unescape(escaped_str: &str) -> Result<Vec<u8>, RUMString> {
                 return rumtk_error!(
                     "Unknown multibyte sequence. Cannot decode {}",
                     lower_case
-                ))
+                )
             }
         },
         // Custom encoding
@@ -465,7 +465,7 @@ pub fn unescape(escaped_str: &str) -> Result<Vec<u8>, RUMString> {
 /// Unescape basic character
 /// We use pattern matching to map the basic escape character to its corresponding integer value.
 ///
-fn unescape_control(escaped_str: &str) -> Result<char, RUMString> {
+fn unescape_control(escaped_str: &str) -> RUMResult<char> {
     match escaped_str {
         // Common control sequences
         "\\t" => Ok('\t'),
@@ -484,7 +484,7 @@ fn unescape_control(escaped_str: &str) -> Result<char, RUMString> {
         _ => rumtk_error!(
             "Unknown escape sequence? Sequence: {}!",
             escaped_str
-        )),
+        ),
     }
 }
 
@@ -492,7 +492,7 @@ fn unescape_control(escaped_str: &str) -> Result<char, RUMString> {
 /// Unescape basic character
 /// We use pattern matching to map the basic escape character to its corresponding integer value.
 ///
-fn unescape_control_byte(escaped_str: &str) -> Result<u8, RUMString> {
+fn unescape_control_byte(escaped_str: &str) -> RUMResult<u8> {
     match escaped_str {
         // Common control sequences
         "\\t" => Ok(9),   // Tab/Character Tabulation
@@ -516,7 +516,7 @@ fn unescape_control_byte(escaped_str: &str) -> Result<u8, RUMString> {
 ///
 /// Turn hex string to number (u32)
 ///
-fn hex_to_number(hex_str: &str) -> Result<u32, RUMString> {
+fn hex_to_number(hex_str: &str) -> RUMResult<u32> {
     match u32::from_str_radix(&hex_str, 16) {
         Ok(result) => Ok(result),
         Err(val) => rumtk_error!(
@@ -524,14 +524,14 @@ fn hex_to_number(hex_str: &str) -> Result<u32, RUMString> {
         is not hex string!",
             val,
             hex_str
-        )),
+        ),
     }
 }
 
 ///
 /// Turn hex string to byte (u8)
 ///
-fn hex_to_byte(hex_str: &str) -> Result<u8, RUMString> {
+fn hex_to_byte(hex_str: &str) -> RUMResult<u8> {
     match u8::from_str_radix(&hex_str, 16) {
         Ok(result) => Ok(result),
         Err(val) => rumtk_error!(
@@ -539,14 +539,14 @@ fn hex_to_byte(hex_str: &str) -> Result<u8, RUMString> {
         is not hex string!",
             val,
             hex_str
-        )),
+        ),
     }
 }
 
 ///
 /// Turn octal string to number (u32)
 ///
-fn octal_to_number(hoctal_str: &str) -> Result<u32, RUMString> {
+fn octal_to_number(hoctal_str: &str) -> RUMResult<u32> {
     match u32::from_str_radix(&hoctal_str, 8) {
         Ok(result) => Ok(result),
         Err(val) => rumtk_error!(
@@ -554,14 +554,14 @@ fn octal_to_number(hoctal_str: &str) -> Result<u32, RUMString> {
         is not an octal string!",
             val,
             hoctal_str
-        )),
+        ),
     }
 }
 
 ///
 /// Turn octal string to byte (u32)
 ///
-fn octal_to_byte(hoctal_str: &str) -> Result<u8, RUMString> {
+fn octal_to_byte(hoctal_str: &str) -> RUMResult<u8> {
     match u8::from_str_radix(&hoctal_str, 8) {
         Ok(result) => Ok(result),
         Err(val) => rumtk_error!(
@@ -569,20 +569,20 @@ fn octal_to_byte(hoctal_str: &str) -> Result<u8, RUMString> {
         is not an octal string!",
             val,
             hoctal_str
-        )),
+        ),
     }
 }
 
 ///
 /// Turn number to UTF-8 char
 ///
-fn number_to_char(num: &u32) -> Result<RUMString, RUMString> {
+fn number_to_char(num: &u32) -> RUMResult<RUMString> {
     match char::from_u32(*num) {
         Some(result) => Ok(result.to_string()),
         None => rumtk_error!(
             "Failed to cast number to character! Number {}",
             num
-        )),
+        ),
     }
 }
 
