@@ -17,10 +17,10 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use crate::as_slice_mut;
 use crate::base::*;
 use crate::buffers::RUMBuffer;
 use crate::cpu::*;
+use crate::{as_slice_mut, rumtk_error};
 use rand::{distr::Alphanumeric, RngExt};
 use std::alloc::{alloc, Layout};
 

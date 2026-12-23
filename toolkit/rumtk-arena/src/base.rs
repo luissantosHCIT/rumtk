@@ -60,14 +60,31 @@ impl From<RUMBuffer> for RUMVec<u8> {
 
 /////////////////////// Macros ////////////////////////////////
 
+///
+/// Macro for creating a `RUMError`. In particular, this macro returns the new `RUMError` instance
+/// wrapped in an `Err` variant. Why? To force consumers to handle errors explicitly.
+///
+/// ## Example
+/// ```
+/// use rumtk_arena::rumtk_error;
+/// use rumtk_arena::base::RUMResult;
+///
+/// fn my_error() -> RUMResult<()> {
+///     rumtk_error!("This is an error message")
+/// }
+///
+/// let error = my_error();
+/// assert!(error.is_err());
+/// ```
+///
 #[macro_export]
 macro_rules! rumtk_error {
-    ($($arg:tt)*) => {
+    ($($arg:tt)*) => {{
         use $crate::base::{RUMError, rumtk_format};
-        
+
         Err(RUMError {
             message: rumtk_format!($($arg)*),
         })
-    };
+    }};
 }
 
