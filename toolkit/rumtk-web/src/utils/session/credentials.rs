@@ -17,18 +17,36 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use crate::session::user::UserTokenKind;
+use crate::session::types::{Token, TokenKind};
 use crate::RUMString;
 use rumtk_core::base::RUMVec;
+use rumtk_core::serde::{RUMDeJson, RUMSerJson};
+
+
+#[derive(Debug, Clone, RUMDeJson, RUMSerJson, Default)]
+pub struct UserCredentials {
+    pub token: Token,
+    pub token_kind: TokenKind,
+}
 
 ///
 /// Credentials extractor? struct containing the `username`, `token`, and `token_kind` where
 /// the `token` is either a salted password hash or a token key value. We track which type of token
 /// we received via `token_kind`.
 ///
-#[derive(Clone)]
+#[derive(Debug, Clone, RUMDeJson, RUMSerJson)]
 pub struct Credentials {
     pub username: RUMString,
-    pub token: RUMVec<u8>,
-    pub token_kind: UserTokenKind,
+    pub token: Token,
+    pub token_kind: TokenKind,
+}
+
+impl Credentials {
+    pub fn new(username: RUMString, token: RUMVec<u8>, token_kind: TokenKind) -> Self {
+        Self {
+            username,
+            token,
+            token_kind,
+        }
+    }
 }

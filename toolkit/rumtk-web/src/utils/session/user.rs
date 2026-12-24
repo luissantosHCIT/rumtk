@@ -17,12 +17,12 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use crate::session::constants::{DEFAULT_USER_NAME, DEFAULT_USER_PERMISSIONS_SET};
+use crate::session::credentials::UserCredentials;
+use crate::session::types::TokenKind;
 use axum_login::AuthUser;
-use rumtk_core::base::RUMVec;
 use rumtk_core::serde::{RUMDeJson, RUMSerJson};
 use rumtk_core::strings::RUMString;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fmt::Debug;
 
 #[repr(u8)]
@@ -55,33 +55,35 @@ pub enum UserRoles {
 pub type UserPermission = (UserRoles, UserAccess);
 pub type UserPermissions = HashSet<UserPermission>;
 
-#[derive(Debug, Clone, RUMSerJson, RUMDeJson)]
-pub enum UserTokenKind {
-    Password,
-    Token,
-}
-
-pub type UserToken = RUMVec<u8>;
-pub type UserTokens = HashMap<UserTokenKind, UserToken>;
-
-#[derive(Debug, Clone, RUMSerJson, RUMDeJson)]
+#[derive(Debug, Clone, RUMSerJson, RUMDeJson, Default)]
 pub struct User {
     pub id: usize,
     pub username: RUMString,
-    pub token: UserToken,
-    pub token_kind: UserTokenKind,
+    pub credentials: UserCredentials,
     pub permissions: UserPermissions,
 }
 
-impl Default for User {
-    fn default() -> Self {
+impl User {
+    pub fn new(id: usize, username: RUMString, credentials: UserCredentials, permissions: UserPermissions) -> Self {
         Self {
-            id: 0,
-            username: DEFAULT_USER_NAME.into(),
-            token: vec![],
-            token_kind: UserTokenKind::Password,
-            permissions: DEFAULT_USER_PERMISSIONS_SET.clone(),
+            id,
+            username,
+            credentials,
+            permissions,
         }
+    }
+
+    pub fn token_kind(&self) -> TokenKind {
+        self.credentials.token_kind
+    }
+
+    pub fn is_admin(&self) -> bool {
+        for (role, _) in &self.permissions {
+            if *role == UserRoles::Administrator {
+                return true;
+            }
+        }
+        false
     }
 }
 
@@ -93,6 +95,6 @@ impl AuthUser for User {
     }
 
     fn session_auth_hash(&self) -> &[u8] {
-        &self.token
+        &self.credentials.token
     }
 }

@@ -17,4 +17,16 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+use rumtk_core::base::RUMVec;
+use rumtk_core::serde::{RUMDeJson, RUMSerJson};
+use std::collections::HashMap;
 
+#[derive(Debug, Clone, RUMSerJson, RUMDeJson, Default)]
+pub enum TokenKind {
+    #[default]
+    Password,
+    Token,
+}
+
+pub type Token = RUMVec<u8>;
+pub type Tokens = HashMap<TokenKind, Token>;
