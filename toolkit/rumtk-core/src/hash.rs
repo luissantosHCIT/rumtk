@@ -171,7 +171,7 @@ pub fn hash_password(password: &[u8], pepper: &Option<RUMVec<u8>>) -> RUMResult<
 ///
 /// Cryptographically strong password verification using Argon2
 ///
-pub fn verify_password(password: &[u8], hash: &str, pepper: &Option<RUMVec<u8>>) -> RUMResult<bool> {
+pub fn hash_verify_password(password: &[u8], hash: &str, pepper: &Option<RUMVec<u8>>) -> RUMResult<bool> {
     let argon2 = hash_new_argon(pepper)?;
 
     match argon2.verify_password(password, hash) {
