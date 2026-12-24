@@ -17,29 +17,51 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+/*
+ *     rumtk attempts to implement HL7 and medical protocols for interoperability in medicine.
+ *     This toolkit aims to be reliable, simple, performant, and standards compliant.
+ *     Copyright (C) 2026  Luis M. Santos, M.D. <lsantos@medicalmasses.com>
+ *     Copyright (C) 2026  MedicalMasses L.L.C. <contact@medicalmasses.com>
+ *
+ *     This program is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, either version 3 of the License, or
+ *     (at your option) any later version.
+ *
+ *     This program is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 use crate::session::constants::{DEFAULT_USER_PERMISSIONS, DEFAULT_USER_PERMISSION_SIZE};
-use crate::session::credentials::Credentials;
-use crate::session::user::{User, UserAccess, UserPermission, UserRoles};
+use crate::session::credentials::{Credentials, UserCredentials};
+use crate::session::sql::{SQL_SELECT_TOKEN, SQL_SELECT_USER};
+use crate::session::user::{User, UserAccess, UserPermission, UserPermissions, UserRoles};
+use crate::RUMString;
 use axum_login::{AuthnBackend, AuthzBackend, UserId};
-use rumtk_core::base::{RUMError, RUMResult, RUMString};
+use rumtk_core::base::{RUMError, RUMResult};
+use rumtk_core::constants::DEFAULT_CONSTANT_TIME_DURATION;
+use rumtk_core::db::RUMSqlitePool;
 use rumtk_core::dependencies::maplit::hashset;
-use rumtk_core::rumtk_error;
+use rumtk_core::hash::{hash_resolve_pepper, hash_verify_password};
 use rumtk_core::serde::{RUMDeJson, RUMSerJson};
-use std::collections::{HashMap, HashSet};
+use rumtk_core::{rumtk_benchmark_snippet_async, rumtk_error, rumtk_instrumentation_constant_time_exec_async, rumtk_sql_query_async};
+use std::collections::HashSet;
 use std::future::Future;
-
-pub type RUMAuthorizationResult<T> = RUMResult<T>;
-
-#[derive(Debug, Clone, Hash, Eq, PartialEq, PartialOrd, RUMSerJson, RUMDeJson)]
-enum BackendPermKind {
-    User(UserAccess),
-    Group(UserRoles),
-    Both(UserPermission)
-}
 
 #[derive(Clone)]
 struct Backend {
-    users: HashMap<RUMString, User>,
+    controller: BackendController,
+}
+
+impl Backend {
+    pub fn new(db: RUMSqlitePool) -> Self {
+        Self { db }
+    }
 }
 
 impl AuthnBackend for Backend {
@@ -48,29 +70,13 @@ impl AuthnBackend for Backend {
     type Error = RUMError;
 
     #[inline(always)]
-    fn authenticate(&self, creds: Self::Credentials) -> impl Future<Output = RUMAuthorizationResult<Option<User>>> {
-        let users = self.users.clone();
-        let closure = async move || {
-            let credentials = creds;
-            let user = users.get(&credentials.username).cloned();
-            Ok(user)
-        };
-        closure()
+    async fn authenticate(&self, creds: Self::Credentials) -> RUMAuthorizationResult<Option<User>> {
+        todo!()
     }
 
     #[inline(always)]
     fn get_user(&self, user_id: &UserId<Self>) -> impl Future<Output = RUMAuthorizationResult<Option<User>>> {
-        let closure = async move || {
-            let users = self.users.clone();
-            let u_id: usize = *user_id;
-            for (username, user) in &users {
-                if user.id == u_id {
-                    return Ok(Some(user.clone()));
-                }
-            }
-            Ok(None)
-        };
-        closure()
+        todo!()
     }
 }
 
