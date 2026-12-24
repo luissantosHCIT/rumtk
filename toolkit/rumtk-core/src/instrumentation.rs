@@ -170,6 +170,43 @@ macro_rules! rumtk_instrumentation_constant_time_exec_async {
 ///
 /// `$time` is the minimum execution time in milliseconds.
 ///
+/// ## Example
+/// ```
+/// use rumtk_arena::base::RUMResult;
+/// use rumtk_core::constants::DEFAULT_CONSTANT_TIME_DURATION;
+/// use rumtk_core::{
+///     rumtk_benchmark_snippet,
+///     rumtk_instrumentation_constant_time_exec,
+///     rumtk_sleep
+/// };
+///
+/// const EXPECTED: &str = "I ❤ my wife!";
+///
+/// fn test() -> (&'static str, u128) {
+///     rumtk_benchmark_snippet!(|| {
+///         rumtk_sleep!(0.5);
+///         EXPECTED
+///     })
+/// }
+///
+/// fn constant_time() -> RUMResult<(&'static str, u128)> {
+///     rumtk_instrumentation_constant_time_exec!(test, DEFAULT_CONSTANT_TIME_DURATION)
+/// }
+///
+/// fn benchmark_constant_time() -> (RUMResult<(&'static str, u128)>, u128) {
+///     rumtk_benchmark_snippet!(
+///         constant_time
+///     )
+/// }
+///
+/// let (r, time) = benchmark_constant_time();
+///
+/// assert_eq!(r.unwrap().0, EXPECTED);
+/// assert!(time > 0, "Function executed in {} microseconds", time);
+///
+/// ```
+///
+///
 #[macro_export]
 macro_rules! rumtk_instrumentation_constant_time_exec {
     ( $closure:expr, $time:expr ) => {{
@@ -186,7 +223,7 @@ macro_rules! rumtk_instrumentation_constant_time_exec {
         match delta > 0.0 {
             // If execution already overran the target, there is nothing left to pad.
             true => {
-                rumtk_sleep!(delta).await;
+                rumtk_sleep!(delta);
                 Ok(r)
             },
             false if delta < 0.0 => rumtk_error!("Execution took longer than expected! Expected: {}, Actual: {}", target_secs, elapsed_secs),

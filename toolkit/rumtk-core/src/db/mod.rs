@@ -304,6 +304,7 @@ macro_rules! rumtk_sql_query_async {
     ) => {{
         use $crate::dependencies::sqlx;
         use $crate::db::SQLPool;
+        use $crate::db::SQLQueryType::Select;
 
         match $connection {
             SQLPool::SQLite(pool) => sqlx::query_as($query)
@@ -323,6 +324,7 @@ macro_rules! rumtk_sql_query_async {
     ) => {{
         use $crate::dependencies::sqlx;
         use $crate::db::SQLPool;
+        use $crate::db::SQLQueryType::Update;
 
         match $connection {
             SQLPool::SQLite(pool) => sqlx::query($query)
@@ -341,6 +343,7 @@ macro_rules! rumtk_sql_query_async {
         $query:expr
         $(, $args:expr)* $(,)?
     ) => {{
+        use $crate::db::SQLQueryType::Select;
         $crate::rumtk_sql_query_async!($connection, Select($query) $(, $args)*)
     }};
 }
