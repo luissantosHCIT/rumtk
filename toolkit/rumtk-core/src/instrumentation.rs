@@ -97,8 +97,12 @@ macro_rules! rumtk_benchmark_snippet_async {
 ///
 /// This is the `async` flavor of the [`rumtk_instrumentation_constant_time_exec`] macro.
 ///
+/// `$time` is the minimum execution time in milliseconds.
+///
 /// ## Example
 /// ```
+/// use rumtk_arena::base::RUMResult;
+/// use rumtk_core::constants::DEFAULT_CONSTANT_TIME_DURATION;
 /// use rumtk_core::{
 ///     rumtk_benchmark_snippet_async,
 ///     rumtk_instrumentation_constant_time_exec_async,
@@ -115,17 +119,19 @@ macro_rules! rumtk_benchmark_snippet_async {
 ///     })
 /// }
 ///
-/// async fn constant_time() -> (&'static str, u128) {
+/// async fn constant_time() -> RUMResult<(&'static str, u128)> {
+///     rumtk_instrumentation_constant_time_exec_async!(test, DEFAULT_CONSTANT_TIME_DURATION)
+/// }
+///
+/// async fn benchmark_constant_time() -> (RUMResult<(&'static str, u128)>, u128) {
 ///     rumtk_benchmark_snippet_async!(
-///         async || {
-///             rumtk_instrumentation_constant_time_exec_async!(test, 500)
-///         }
+///         constant_time
 ///     )
 /// }
 ///
-/// let (r, time) = rumtk_resolve_task!(constant_time());
+/// let (r, time) = rumtk_resolve_task!(benchmark_constant_time());
 ///
-/// assert_eq!(r, EXPECTED);
+/// assert_eq!(r.unwrap().0, EXPECTED);
 /// assert!(time > 0, "Function executed in {} microseconds", time);
 ///
 /// ```
@@ -133,23 +139,25 @@ macro_rules! rumtk_benchmark_snippet_async {
 #[macro_export]
 macro_rules! rumtk_instrumentation_constant_time_exec_async {
     ( $closure:expr, $time:expr ) => {{
-        use $crate::constants::MICROS_PER_SEC;
+        use $crate::constants::{MICROS_PER_SEC, MILLIS_PER_SEC};
         use $crate::{rumtk_benchmark_snippet_async, rumtk_async_sleep, rumtk_error};
 
-        let (r, time) = rumtk_benchmark_snippet_async!($closure);
+        let (r, elapsed_micros) = rumtk_benchmark_snippet_async!($closure);
 
-        let user_t = time as f64 * MICROS_PER_SEC as f64;
-        match user_t {
-            t if t > user_t => {
-                rumtk_error!("Execution took longer than expected! Expected: {}, Actual: {}", $time, user_t);
+        // Both values in seconds. `$time` is expressed in milliseconds.
+        let elapsed_secs = elapsed_micros as f64 / MICROS_PER_SEC as f64;
+        let target_secs = $time as f64 / MILLIS_PER_SEC as f64;
+        let delta = target_secs - elapsed_secs;
+
+        match delta > 0.0 {
+            // If execution already overran the target, there is nothing left to pad.
+            true => {
+                rumtk_async_sleep!(delta).await;
+                Ok(r)
             },
-            _ => {
-                let delta = $time as f64 - user_t;
-                rumtk_async_sleep!(delta);
-            }
-        };
-
-        r
+            false if delta < 0.0 => rumtk_error!("Execution took longer than expected! Expected: {}, Actual: {}", target_secs, elapsed_secs),
+            false => Ok(r)
+        }
     }};
 }
 
@@ -160,27 +168,29 @@ macro_rules! rumtk_instrumentation_constant_time_exec_async {
 ///
 /// This is the `sync` flavor of the [`rumtk_instrumentation_constant_time_exec_async`] macro.
 ///
+/// `$time` is the minimum execution time in milliseconds.
+///
 #[macro_export]
 macro_rules! rumtk_instrumentation_constant_time_exec {
     ( $closure:expr, $time:expr ) => {{
-        use $crate::constants::MICROS_PER_SEC;
+        use $crate::constants::{MICROS_PER_SEC, MILLIS_PER_SEC};
         use $crate::{rumtk_benchmark_snippet, rumtk_sleep, rumtk_error};
 
-        let (r, time) = rumtk_benchmark_snippet!($closure);
+        let (r, elapsed_micros) = rumtk_benchmark_snippet!($closure);
 
-        let user_t = time as f64 * MICROS_PER_SEC as f64;
-        match user_t {
-            t if t > user_t => {
-                rumtk_error!("Execution took longer than expected! Expected: {}, Actual: {}", $time, user_t);
+        // Both values in seconds. `$time` is expressed in milliseconds.
+        let elapsed_secs = elapsed_micros as f64 / MICROS_PER_SEC as f64;
+        let target_secs = $time as f64 / MILLIS_PER_SEC as f64;
+        let delta = target_secs - elapsed_secs;
+
+        match delta > 0.0 {
+            // If execution already overran the target, there is nothing left to pad.
+            true => {
+                rumtk_sleep!(delta).await;
+                Ok(r)
             },
-            _ => {
-                let delta = $time as f64 - user_t;
-                rumtk_sleep!(delta);
-            }
-        };
-
-        rumtk_sleep!(delta);
-
-        r
+            false if delta < 0.0 => rumtk_error!("Execution took longer than expected! Expected: {}, Actual: {}", target_secs, elapsed_secs),
+            false => Ok(r)
+        }
     }};
 }

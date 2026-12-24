@@ -75,6 +75,7 @@ mod tests {
 
 
     use crate::cli::cli_utils::print_license_notice;
+    use crate::constants::DEFAULT_CONSTANT_TIME_DURATION;
     use crate::cpu::{cpu_collect, cpu_find, cpu_tokenize, CPU_SEARCH_WINDOW_16_SIZE};
     use crate::hash::hash_data;
     use crate::net::tcp::LOCALHOST;
@@ -1161,5 +1162,36 @@ mod tests {
         let filtered_data = string_search(data, regex).unwrap();
         assert_eq!(filtered_data, expected);
     }
+    //////////////////////////////////////////////////////////////////////////////////////////////
+
+    ////////////////////////////Instrumentation Tests/////////////////////////////////
+
+
+    #[test]
+    fn test_execute_in_constant_time() {
+        const EXPECTED: &str = "I ❤ my wife!";
+
+        async fn test() -> &'static str {
+            rumtk_async_sleep!(0.5).await;
+            EXPECTED
+        }
+
+        async fn constant_time() -> RUMResult<&'static str> {
+            rumtk_instrumentation_constant_time_exec_async!(test, DEFAULT_CONSTANT_TIME_DURATION)
+        }
+
+        async fn benchmark_constant_time() -> (RUMResult<&'static str>, u128) {
+            rumtk_benchmark_snippet_async!(
+                constant_time
+            )
+        }
+
+        let (r, time) = rumtk_resolve_task!(benchmark_constant_time());
+
+        assert_eq!(r.unwrap(), EXPECTED);
+        assert!(time > 0, "Function executed in {} microseconds", time);
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////////////
 
 }
