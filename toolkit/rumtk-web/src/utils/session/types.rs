@@ -21,7 +21,7 @@ use rumtk_core::base::RUMVec;
 use rumtk_core::serde::{RUMDeJson, RUMSerJson};
 use std::collections::HashMap;
 
-#[derive(Debug, Clone, RUMSerJson, RUMDeJson, Default)]
+#[derive(Debug, Clone, PartialEq, RUMSerJson, RUMDeJson, Default)]
 pub enum TokenKind {
     #[default]
     Password,

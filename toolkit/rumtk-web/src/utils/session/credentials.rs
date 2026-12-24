@@ -19,7 +19,6 @@
  */
 use crate::session::types::{Token, TokenKind};
 use crate::RUMString;
-use rumtk_core::base::RUMVec;
 use rumtk_core::serde::{RUMDeJson, RUMSerJson};
 
 
@@ -37,12 +36,12 @@ pub struct UserCredentials {
 #[derive(Debug, Clone, RUMDeJson, RUMSerJson)]
 pub struct Credentials {
     pub username: RUMString,
-    pub token: Token,
+    pub token: RUMString,
     pub token_kind: TokenKind,
 }
 
 impl Credentials {
-    pub fn new(username: RUMString, token: RUMVec<u8>, token_kind: TokenKind) -> Self {
+    pub fn new(username: RUMString, token: RUMString, token_kind: TokenKind) -> Self {
         Self {
             username,
             token,

@@ -57,14 +57,14 @@ pub type UserPermissions = HashSet<UserPermission>;
 
 #[derive(Debug, Clone, RUMSerJson, RUMDeJson, Default)]
 pub struct User {
-    pub id: usize,
+    pub id: u64,
     pub username: RUMString,
     pub credentials: UserCredentials,
     pub permissions: UserPermissions,
 }
 
 impl User {
-    pub fn new(id: usize, username: RUMString, credentials: UserCredentials, permissions: UserPermissions) -> Self {
+    pub fn new(id: u64, username: RUMString, credentials: UserCredentials, permissions: UserPermissions) -> Self {
         Self {
             id,
             username,
