@@ -20,3 +20,10 @@
 
 //////////////////////////////// Environment Keys /////////////////////////////////////
 pub const RUMTK_ENV_PEPPER: &str = "RUMTK_PEPPER";
+
+
+///////////////////////////////  Time Conversions ////////////////////////////////////
+pub const NANOS_PER_SEC: u64 = 1000000000;
+pub const MILLIS_PER_SEC: u64 = 1000;
+pub const MICROS_PER_SEC: u64 = 1000000;
+pub const DEFAULT_SLEEP_DURATION: f64 = 0.001;

@@ -48,6 +48,7 @@ pub mod thread_primitives {
 
 pub mod threading_manager {
     use crate::base::{RUMResult, RUMVec};
+    use crate::constants::DEFAULT_SLEEP_DURATION;
     use crate::strings::rumtk_format;
     use crate::threading::thread_primitives::SafeLock;
     use crate::threading::threading_functions::{async_sleep, sleep};
@@ -61,7 +62,6 @@ pub mod threading_manager {
     use tokio::io::AsyncReadExt;
     use tokio::task::JoinHandle;
 
-    const DEFAULT_SLEEP_DURATION: f32 = 0.001f32;
     const DEFAULT_TASK_CAPACITY: usize = 100;
 
     pub type AsyncHandle<T> = JoinHandle<T>;
@@ -494,6 +494,7 @@ pub mod threading_manager {
 ///
 pub mod threading_functions {
     use crate::base::RUMResult;
+    use crate::constants::NANOS_PER_SEC;
     use crate::net::tcp::{AsyncOwnedRwLockReadGuard, AsyncOwnedRwLockWriteGuard, SafeLockReadGuard, SafeLockWriteGuard, SafeTokioRuntime};
     use crate::threading::thread_primitives::{AsyncRwLock, SafeLock};
     use crate::time::{RUMDuration, RUMToSTDDuration};
@@ -521,10 +522,6 @@ pub mod threading_functions {
         }
     });
 
-    pub const NANOS_PER_SEC: u64 = 1000000000;
-    pub const MILLIS_PER_SEC: u64 = 1000;
-    pub const MICROS_PER_SEC: u64 = 1000000;
-    pub const DEFAULT_SLEEP_DURATION: f32 = 0.001;
     /**************************** Helpers **************************************/
     pub fn init_runtime<'a>(workers: usize) -> &'a Runtime {
         unsafe {
@@ -553,16 +550,16 @@ pub mod threading_functions {
     /// sleep function
     ///
     #[inline]
-    pub fn sleep(s: f32) {
-        let ns = s * NANOS_PER_SEC as f32;
+    pub fn sleep(s: f64) {
+        let ns = s * NANOS_PER_SEC as f64;
         let rounded_ns = ns.round() as i64;
         let duration = RUMDuration::nanoseconds(rounded_ns);
         std_sleep(duration.to_std_duration());
     }
 
     #[inline]
-    pub async fn async_sleep(s: f32) {
-        let ns = s * NANOS_PER_SEC as f32;
+    pub async fn async_sleep(s: f64) {
+        let ns = s * NANOS_PER_SEC as f64;
         let rounded_ns = ns.round() as i64;
         let duration = RUMDuration::nanoseconds(rounded_ns);
         tokio_sleep(duration.to_std_duration()).await;
@@ -1194,7 +1191,7 @@ pub mod threading_macros {
     macro_rules! rumtk_sleep {
         ( $dur:expr) => {{
             use $crate::threading::threading_functions::sleep;
-            sleep($dur as f32)
+            sleep($dur as f64)
         }};
     }
 
@@ -1224,7 +1221,7 @@ pub mod threading_macros {
     macro_rules! rumtk_async_sleep {
         ( $dur:expr) => {{
             use $crate::threading::threading_functions::async_sleep;
-            async_sleep($dur as f32)
+            async_sleep($dur as f64)
         }};
     }
 
